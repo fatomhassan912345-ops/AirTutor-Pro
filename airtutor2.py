@@ -1,0 +1,247 @@
+"""AirTutor - learn math by writing answers in the air.  (Stage 1)
+
+Gestures:  pinch (thumb + index) = draw    release = pause
+        2 fingers = check               fist = clear      Esc = exit
+"""
+import random
+import time
+
+import cv2
+import numpy as np
+
+YELLOW = (0, 255, 255)
+GREEN = (0, 220, 0)
+RED = (0, 0, 255)
+WHITE = (255, 255, 255)
+FONT = cv2.FONT_HERSHEY_SIMPLEX
+
+
+# ---------- reading the numbers ----------
+
+def split_digits(canvas):
+    """Return the box (x, y, w, h) of every digit, from left to right."""
+    gray = canvas.max(axis=2)
+    contours, _ = cv2.findContours(gray, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    boxes = sorted(cv2.boundingRect(c) for c in contours)
+
+    merged = []
+    for x, y, w, h in boxes:
+        if merged:
+            px, py, pw, ph = merged[-1]
+            overlap = min(px + pw, x + w) - max(px, x)
+            # strokes above each other belong to the same digit
+            if overlap > 0.3 * min(pw, w):
+                left, top = min(px, x), min(py, y)
+                right, bottom = max(px + pw, x + w), max(py + ph, y + h)
+                merged[-1] = (left, top, right - left, bottom - top)
+                continue
+        merged.append((x, y, w, h))
+
+    # ignore small dots
+    return [b for b in merged if max(b[2], b[3]) >= 50]
+
+
+def prepare(gray, box):
+    """Turn one digit into a 28x28 picture like MNIST."""
+    x, y, w, h = box
+    k = max(3, max(w, h) // 20)
+    digit = gray[y:y + h, x:x + w]
+    digit = cv2.copyMakeBorder(digit, k, k, k, k, cv2.BORDER_CONSTANT, value=0)
+    digit = cv2.dilate(digit, np.ones((k, k), np.uint8))
+
+    h, w = digit.shape
+    scale = 20 / max(h, w)
+    size = (max(1, round(w * scale)), max(1, round(h * scale)))
+    small = cv2.resize(digit, size, interpolation=cv2.INTER_AREA)
+    result = np.zeros((28, 28), np.uint8)
+    h, w = small.shape
+    top, left = (28 - h) // 2, (28 - w) // 2
+    result[top:top + h, left:left + w] = small
+
+    m = cv2.moments(result)
+    shift = np.float32([[1, 0, 14 - m["m10"] / m["m00"]],
+                        [0, 1, 14 - m["m01"] / m["m00"]]])
+    return cv2.warpAffine(result, shift, (28, 28))
+
+
+def read_number(model, canvas):
+    """Return (number, confidence), or None if nothing readable was drawn."""
+    boxes = split_digits(canvas)
+    if not 1 <= len(boxes) <= 2:
+        return None
+    gray = canvas.max(axis=2)
+    batch = np.array([prepare(gray, b) for b in boxes]).reshape(-1, 28, 28, 1) / 255.0
+    probs = model.predict(batch, verbose=0)
+    number = int("".join(str(int(np.argmax(p))) for p in probs))
+    confidence = float(min(p.max() for p in probs))
+    return number, confidence
+
+
+# ---------- the gestures ----------
+
+def get_gesture(points, drawing):
+    """points: the 21 hand points in pixels. drawing: were we drawing now?"""
+    def distance(a, b):
+        return float(np.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]))
+
+    # a finger is open if its tip is far from the wrist (works at any hand angle)
+    up = [distance(i, 0) > 1.1 * distance(i - 2, 0) for i in (8, 12, 16, 20)]
+    if not any(up) and distance(8, 0) < distance(6, 0):
+        return "CLEAR"
+
+    # pinch size compared to the palm; easier to keep drawing than to start
+    pinch = distance(4, 8) / max(distance(0, 9), 1)
+    if pinch < (0.55 if drawing else 0.35):
+        return "DRAW"
+    if up[0] and up[1] and not up[2] and not up[3]:
+        return "CHECK"
+    return "PAUSE"
+
+
+# ---------- the game ----------
+
+class Game:
+    def __init__(self):
+        self.score = 0
+        self.total = 0
+        self.new_question()
+
+    def new_question(self):
+        a, b = random.randint(1, 9), random.randint(1, 9)
+        if random.choice("+-") == "+":
+            self.question, self.answer = f"{a} + {b}", a + b
+        else:
+            a, b = max(a, b), min(a, b)
+            self.question, self.answer = f"{a} - {b}", a - b
+        self.tries = 0
+
+    def check(self, number):
+        """Return (message, color, go_to_next_question)."""
+        if number == self.answer:
+            self.score += 1
+            self.total += 1
+            return f"{number}  CORRECT! Great job", GREEN, True
+        self.tries += 1
+        if self.tries < 2:
+            return f"{number}  Try again", RED, False
+        self.total += 1
+        return f"Answer is {self.answer}", RED, True
+
+
+def bar(frame, top, bottom):
+    """Draw a dark transparent bar."""
+    frame[top:bottom] = (frame[top:bottom] * 0.35).astype(np.uint8)
+
+
+def text(frame, message, y, size, color):
+    """Write a centered line of text."""
+    width = cv2.getTextSize(message, FONT, size, 2)[0][0]
+    x = max(10, (frame.shape[1] - width) // 2)
+    cv2.putText(frame, message, (x, y), FONT, size, color, 2, cv2.LINE_AA)
+
+
+def main():
+    import keras
+    import mediapipe as mp
+
+    print("Loading AirTutor...")
+    model = keras.models.load_model("digits.keras")
+    model.predict(np.zeros((1, 28, 28, 1)), verbose=0)
+
+    options = mp.tasks.vision.HandLandmarkerOptions(
+        base_options=mp.tasks.BaseOptions(model_asset_path="hand_landmarker.task"),
+        running_mode=mp.tasks.vision.RunningMode.VIDEO,
+        num_hands=1,
+    )
+    detector = mp.tasks.vision.HandLandmarker.create_from_options(options)
+    camera = cv2.VideoCapture(0)
+
+    game = Game()
+    canvas = previous = None
+    timestamp = 0
+    last_mode, hold = "", 0
+    message, color, go_next, message_until = "", WHITE, False, 0
+
+    while True:
+        success, frame = camera.read()
+        if not success:
+            print("Camera not found")
+            break
+        frame = cv2.flip(frame, 1)
+        height, width = frame.shape[:2]
+        if canvas is None:
+            canvas = np.zeros_like(frame)
+
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+        timestamp += 33
+        result = detector.detect_for_video(image, timestamp)
+
+        # end of the feedback message
+        if message and time.time() > message_until:
+            canvas[:] = 0
+            if go_next:
+                game.new_question()
+            message = ""
+
+        mode = "NO HAND"
+        tip = None
+        if result.hand_landmarks:
+            hand = result.hand_landmarks[0]
+            points = [(p.x * width, p.y * height) for p in hand]
+            # the pen is between the thumb and the index finger
+            tip = (int((points[4][0] + points[8][0]) / 2),
+                int((points[4][1] + points[8][1]) / 2))
+            mode = get_gesture(points, last_mode == "DRAW")
+
+        # how many frames the same gesture is held
+        hold = hold + 1 if mode == last_mode else 1
+        last_mode = mode
+
+        if mode == "DRAW" and not message:
+            if previous is not None:
+                # smooth the movement of the finger
+                tip = ((tip[0] + previous[0]) // 2, (tip[1] + previous[1]) // 2)
+                cv2.line(canvas, previous, tip, YELLOW, 18)
+            previous = tip
+        else:
+            previous = None
+
+        if mode == "CLEAR" and hold == 15 and not message:
+            canvas[:] = 0
+
+        if mode == "CHECK" and hold == 12 and not message:
+            reading = read_number(model, canvas)
+            if reading is None or reading[1] < 0.6:
+                message, color, go_next = "Not clear, write again", WHITE, False
+            else:
+                message, color, go_next = game.check(reading[0])
+            message_until = time.time() + 2.5
+
+        # ---------- screen ----------
+        mask = canvas.any(axis=2)
+        frame[mask] = canvas[mask]
+        if tip is not None:
+            cv2.circle(frame, tip, 10, RED, -1)
+
+        bar(frame, 0, 90)
+        text(frame, f"{game.question} = ?", 62, 1.8, WHITE)
+        cv2.putText(frame, f"Score {game.score}/{game.total}", (10, 25), FONT, 0.6, GREEN, 2)
+        cv2.putText(frame, mode, (width - 110, 25), FONT, 0.6, YELLOW, 2)
+        bar(frame, height - 40, height)
+        text(frame, "Pinch:Draw  Release:Pause  2 fingers:Check  Fist:Clear", height - 13, 0.5, WHITE)
+        if message:
+            bar(frame, height // 2 - 40, height // 2 + 30)
+            text(frame, message, height // 2 + 8, 1.1, color)
+
+        cv2.imshow("AirTutor", frame)
+        if cv2.waitKey(1) & 0xFF == 27:
+            break
+
+    camera.release()
+    cv2.destroyAllWindows()
+    detector.close()
+
+
+if __name__ == "__main__":
+    main()

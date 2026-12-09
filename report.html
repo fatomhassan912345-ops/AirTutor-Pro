@@ -1,0 +1,48 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AirTutor Report</title>
+<style>
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'Segoe UI',Tahoma,Arial;margin:0;background:#eef2ff;color:#1e293b}
+main{max-width:860px;margin:auto;padding:20px 16px}
+header{background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;border-radius:20px;padding:28px;
+    display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+h1{margin:0 0 6px;font-size:30px} h2{margin:0 0 16px;font-size:20px;color:#4338ca}
+.stars{font-size:40px;color:#fde047;letter-spacing:6px}
+.ring{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;
+    background:conic-gradient(#fde047 100%,rgba(255,255,255,.25) 0)}
+.ring div{width:108px;height:108px;border-radius:50%;background:#4338ca;display:grid;place-items:center;
+    font-size:30px;font-weight:bold}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0}
+.card,section{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(30,41,59,.07)}
+.card{text-align:center} .card b{display:block;font-size:30px;color:#4f46e5}
+section{margin-bottom:16px;break-inside:avoid}
+.advice{background:#fef3c7;border-right:8px solid #f59e0b;font-size:21px;font-weight:bold}
+.row{display:flex;justify-content:space-between} .skill{margin-bottom:16px}
+.track{height:14px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-top:6px}
+.track div{height:100%;border-radius:9px}
+table{width:100%;border-collapse:collapse} td,th{padding:11px;text-align:center;border-bottom:1px solid #e2e8f0}
+th{color:#64748b}
+.tag{padding:3px 16px;border-radius:20px;font-weight:bold}
+.ok{background:#dcfce7;color:#15803d} .no{background:#fee2e2;color:#b91c1c}
+.chart{display:flex;gap:14px;align-items:flex-end;justify-content:center;direction:ltr;min-height:150px}
+.col{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:34px;background:linear-gradient(#0ea5e9,#4f46e5);border-radius:8px 8px 0 0;min-height:3px}
+button{display:block;margin:auto;background:#4f46e5;color:#fff;border:0;border-radius:30px;
+    padding:13px 34px;font-size:17px;cursor:pointer;font-family:inherit}
+@media print{button{display:none}}
+</style></head><body><main>
+<header><div><h1>تقرير أداء هبه</h1><div>AirTutor | 2026-11-26 23:59 | المستوى: EXPERT</div>
+<div class="stars">★★★</div></div>
+<div class="ring"><div>100%</div></div></header>
+<div class="cards">
+<div class="card"><b><bdi dir="ltr">5 / 5</bdi></b>إجابات صحيحة</div>
+<div class="card"><b>5</b>صح من أول محاولة</div>
+<div class="card"><b>21.5</b>متوسط وقت السؤال (ثانية)</div></div>
+<section class="advice">ممتاز! كل الإجابات صحيحة</section>
+<section><h2>الأداء في كل عملية</h2><div class='skill'><div class='row'><b>الجمع</b><span>1 من 1 (100%)</span></div><div class='track'><div style='width:100%;background:#22c55e'></div></div></div><div class='skill'><div class='row'><b>القسمة</b><span>1 من 1 (100%)</span></div><div class='track'><div style='width:100%;background:#22c55e'></div></div></div><div class='skill'><div class='row'><b>الضرب</b><span>2 من 2 (100%)</span></div><div class='track'><div style='width:100%;background:#22c55e'></div></div></div><div class='skill'><div class='row'><b>الطرح</b><span>1 من 1 (100%)</span></div><div class='track'><div style='width:100%;background:#22c55e'></div></div></div></section>
+<section><h2>تفاصيل الأسئلة</h2><table><tr><th>السؤال</th><th>النتيجة</th><th>المحاولات</th>
+<th>الوقت (ثانية)</th></tr><tr><td><bdi dir='ltr'>9 + 7</bdi></td><td><span class='tag ok'>صح</span></td><td>1</td><td>17.7</td></tr><tr><td><bdi dir='ltr'>30 ÷ 5</bdi></td><td><span class='tag ok'>صح</span></td><td>1</td><td>25.6</td></tr><tr><td><bdi dir='ltr'>8 x 6</bdi></td><td><span class='tag ok'>صح</span></td><td>1</td><td>28.8</td></tr><tr><td><bdi dir='ltr'>9 x 3</bdi></td><td><span class='tag ok'>صح</span></td><td>1</td><td>27.2</td></tr><tr><td><bdi dir='ltr'>8 - 3</bdi></td><td><span class='tag ok'>صح</span></td><td>1</td><td>8.0</td></tr></table></section>
+<section><h2>تطور المستوى في آخر الجولات</h2><div class="chart"><div class='col'><small><bdi dir='ltr'>5/5</bdi></small><div class='bar' style='height:100px'></div><small>23:59</small></div></div></section>
+<button onclick="window.print()">طباعة أو حفظ PDF</button>
+</main></body></html>

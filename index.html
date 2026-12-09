@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AirTutor Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#e8f0ff;--bg2:#f6f9ff;--card:#ffffff;--soft:#eef3fd;--ink:#14224a;--muted:#55668f;--line:#d6e1f7;
+ --blue:#2f5bea;--blue-d:#1f42b5;--sun:#ffc531;--sun-d:#d99a00;--bad:#d23f33;
+ --shadow:0 10px 30px rgba(47,91,234,.13);
+ --display:'Baloo Bhaijaan 2','Segoe UI',Tahoma,sans-serif;
+}
+:root[data-theme="night"]{
+ --bg:#0b1230;--bg2:#121c45;--card:#17224d;--soft:#202d60;--ink:#eef3ff;--muted:#a3b3de;--line:#2d3b72;
+ --blue:#4f74f5;--blue-d:#2c49b8;--bad:#e05247;--shadow:0 12px 34px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;color:var(--ink);height:100vh;min-height:600px;
+ display:flex;flex-direction:column;background:linear-gradient(180deg,var(--bg),var(--bg2)) fixed}
+h1,h2,h3,button{font-family:var(--display)}
+h2{font-size:19px;font-weight:700;line-height:1.35}
+button{color:var(--ink);cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:16px;
+ padding:4px 16px;font-size:17px;font-weight:700;transition:transform .15s,border-color .15s;box-shadow:0 4px 0 var(--line)}
+button:hover,button.over{border-color:var(--sun-d);transform:translateY(-3px)}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+button.sunny{background:var(--sun);border-color:var(--sun);color:#3a2a00;box-shadow:0 4px 0 var(--sun-d)}
+button.danger{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:0 4px 0 #8f241c}
+button.over{box-shadow:0 0 0 6px var(--sun)}
+button.over.primary,button.over.sunny,button.over.danger{box-shadow:0 0 0 6px rgba(255,197,49,.65)}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px 8px;flex:none}
+.logo{display:flex;align-items:center;gap:10px;direction:ltr;font-family:var(--display);font-weight:800;font-size:27px}
+.logo svg{width:44px;height:44px}
+.logo small{font-size:12px;background:var(--sun);color:#3a2a00;border-radius:8px;padding:1px 8px}
+nav{display:flex;gap:10px;flex-wrap:wrap}
+nav button{display:flex;align-items:center;gap:8px;height:50px;font-size:16px}
+nav svg{width:21px;height:21px;fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+main{flex:1;min-height:0;display:grid;gap:14px 18px;padding:4px 20px 16px;width:100%;max-width:1600px;margin:auto}
+.screen{display:none}.screen.active{display:contents}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:12px 16px;box-shadow:var(--shadow);min-height:0}
+
+/* home: setup on the right, camera and winners on the left */
+body[data-screen="home"] main{grid-template-columns:minmax(0,1fr) minmax(360px,38%);grid-template-rows:minmax(0,1.9fr) minmax(0,1fr);
+ grid-template-areas:"setup cam" "setup board"}
+/* playing: question, camera, what the AI sees */
+body[data-screen="play"] main{grid-template-columns:minmax(250px,330px) minmax(0,1fr) minmax(250px,330px);
+ grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"left cam right" "left dock right"}
+body[data-screen="result"] main{grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-rows:auto minmax(0,1fr);
+ grid-template-areas:"result cam" "result ."}
+
+.stage{grid-area:cam;position:relative;min-height:0;min-width:0;border-radius:26px;background:#060a18;
+ border:5px solid var(--card);box-shadow:var(--shadow),0 0 0 2px var(--line);overflow:hidden}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+body[data-screen="result"] .stage{aspect-ratio:4/3}
+.chip{position:absolute;top:12px;right:12px;background:rgba(6,10,24,.78);color:#fff;border-radius:30px;padding:3px 16px;
+ font-weight:700;font-family:var(--display)}
+#message{position:absolute;left:50%;bottom:16px;transform:translateX(-50%) scale(.8);opacity:0;pointer-events:none;
+ padding:6px 26px;border-radius:18px;font:800 22px/1.6 var(--display);width:max-content;max-width:94%;text-align:center;
+ transition:.25s;background:#26355f;color:#fff}
+#message.show{opacity:1;transform:translateX(-50%) scale(1)}
+#message.good{background:#0f7a50}#message.bad{background:#c4372c}
+#error{position:absolute;inset:auto 20px 45% 20px;background:#c4372c;color:#fff;border-radius:14px;padding:14px;text-align:center}
+
+#setup{grid-area:setup;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,16px);min-height:0}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;padding:0 8px}
+.hero h1{font-size:clamp(28px,6.2vh,56px);font-weight:800;line-height:1.35}
+.hero svg{width:min(430px,70%);height:clamp(12px,3vh,26px);flex:none}
+.hero path{fill:none;stroke:var(--sun);stroke-width:9;stroke-linecap:round;stroke-dasharray:700;stroke-dashoffset:700;
+ animation:write 1.4s .3s ease-out forwards}
+@keyframes write{to{stroke-dashoffset:0}}
+.hero p{color:var(--muted);font-size:clamp(14px,2.1vh,18px);margin-top:4px}
+.nameRow{display:grid;grid-template-columns:1fr auto;gap:12px}
+input{width:100%;font:700 21px var(--display);padding:4px 18px;height:clamp(48px,7.4vh,58px);border-radius:16px;
+ border:2px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+input:focus{border-color:var(--blue)}input.need{border-color:var(--bad);animation:shake .3s 2}
+@keyframes shake{50%{transform:translateX(8px)}}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px}
+.segment button{height:clamp(42px,6.6vh,54px);box-shadow:none;border-color:transparent;background:var(--soft)}
+.segment button.on{background:var(--blue);color:#fff}
+.segment button.over{border-color:var(--sun);box-shadow:0 0 0 5px var(--sun)}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding-bottom:9px}
+.levels button{height:clamp(104px,26vh,215px);border:0;color:#fff;border-radius:24px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;font-size:clamp(21px,3.6vh,30px);line-height:1.25;box-shadow:0 8px 0 var(--edge);background:var(--c)}
+.levels button.over{box-shadow:0 8px 0 var(--edge),0 0 0 7px var(--sun)}
+.levels b{font:800 clamp(22px,4.6vh,40px)/1.2 var(--display);direction:ltr;letter-spacing:2px}
+.levels small{font-size:clamp(12px,1.8vh,14px);font-weight:500}
+.easy{--c:#14875c;--edge:#0b5b3d}.medium{--c:#b95f00;--edge:#7d4000}.hard{--c:#d3453a;--edge:#912a22}.expert{--c:#7446d6;--edge:#4c2a96}.shapesLevel{--c:#0b7285;--edge:#074a57}
+.hint{font-size:14px;color:var(--muted);text-align:center}
+#noArabic:empty{display:none}
+
+#leader{grid-area:board;display:flex;flex-direction:column;overflow:hidden;padding-bottom:8px}
+#board{flex:1;min-height:0;display:flex}
+.podium{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:100%;gap:10px;min-height:0}
+.place{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;min-width:0;min-height:0}
+.place strong{font:700 15px/1.5 var(--display);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.place div{width:100%;border-radius:12px 12px 4px 4px;background:var(--soft);font:700 14px/1.3 var(--display);display:flex;
+ align-items:center;justify-content:center;gap:6px;flex:none;height:30px}
+.place.first{order:2}.place.first div{height:52px;background:var(--sun);color:#3a2a00}
+.place.second{order:1}.place.second div{height:40px}.place.third{order:3}
+#board>.hint{margin:auto}
+
+.column{display:flex;flex-direction:column;gap:12px;min-height:0}
+#leftColumn{grid-area:left}#rightColumn{grid-area:right}
+.card.question{text-align:center;background:var(--blue);color:#fff;border:0}
+#question{font:800 clamp(38px,8vh,62px)/1.4 var(--display);direction:ltr;white-space:nowrap}
+#question.lab{font-size:clamp(25px,4.6vh,38px);white-space:normal;line-height:1.5}
+.dots{display:flex;justify-content:center;gap:10px;direction:ltr;min-height:18px;flex-wrap:wrap}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid #ffffffaa}
+.dots i.y{background:#4ee0a4;border-color:#4ee0a4}.dots i.n{background:#ff9c90;border-color:#ff9c90}
+.stats{display:flex;justify-content:space-between;font-size:13px;margin-top:6px;gap:8px}
+.badgeRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card.pill{text-align:center;padding:4px}.pill b{display:block;font:800 28px/1.3 var(--display)}.pill span{font-size:13px;color:var(--muted)}
+.card#streakPill.hot{background:var(--sun);color:#3a2a00}#streakPill.hot span{color:#3a2a00}
+#timePill.low b{color:var(--bad)}
+#helpCard{flex:1;display:flex;flex-direction:column;gap:6px;overflow:auto}
+#helpArea{flex:1;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:8px;direction:ltr}
+#helpArea p{direction:rtl;text-align:center}
+.group{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:6px;border-radius:12px;background:var(--soft);max-width:100%}
+.group i{width:15px;height:15px;border-radius:50%;background:var(--blue)}
+.group.two i{background:#e08a00}.group i.gone{background:transparent;border:2px dashed var(--bad)}
+.groups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.groups .group{max-width:100px}
+.sign{font:800 26px/1 var(--display)}
+#helpArea.many .groups{display:grid;grid-template-columns:repeat(3,max-content);gap:5px}
+#helpArea.many .group{max-width:78px;gap:3px;padding:4px;border-radius:8px}
+#helpArea.many .group i{width:9px;height:9px}
+#visionCard{flex:1;overflow:auto}
+.digit{display:flex;gap:10px;align-items:center;direction:ltr;margin-top:8px}
+.digit img{width:62px;height:62px;image-rendering:pixelated;border-radius:12px;background:#000}
+.bars{flex:1;display:flex;gap:3px;align-items:flex-end;height:76px}
+.bars span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--muted)}
+.bars b{width:100%;background:var(--line);border-radius:4px 4px 0 0;min-height:3px}
+.bars .top{color:var(--ink);font-weight:700}.bars .top b{background:var(--sun)}
+.empty{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.8}
+.track{height:9px;border-radius:9px;background:var(--soft);overflow:hidden}
+.track div{height:100%;border-radius:9px;background:var(--blue);transition:width .15s}
+.skill{margin-top:4px}.skill p{display:flex;justify-content:space-between;font-size:12px;gap:8px}
+
+.dock{grid-area:dock;display:none;grid-template-columns:repeat(5,1fr);gap:10px}
+.dock.six{grid-template-columns:repeat(6,1fr)}.dock:not(.six) [data-g="LIKE"]{display:none}
+body[data-screen="play"] .dock.off{visibility:hidden}
+body[data-screen="play"] .dock{display:grid}
+.dock div{--p:0%;background:linear-gradient(0deg,var(--sun) var(--p),var(--card) var(--p));border:2px solid var(--line);
+ border-radius:18px;text-align:center;padding:2px;min-width:0;transition:transform .15s}
+.dock div.now{border-color:var(--sun-d);transform:translateY(-4px);box-shadow:0 0 0 4px rgba(255,197,49,.4)}
+.dock span{font-size:23px;line-height:1.4;display:block}.dock b{font:700 14px/1.5 var(--display);display:block}
+
+#resultCard{grid-area:result;text-align:center;display:flex;flex-direction:column;justify-content:safe center;
+ gap:clamp(6px,1.8vh,18px);padding:18px;overflow:auto}
+#resultName{font-size:clamp(25px,5vh,40px)}
+#stars{display:flex;justify-content:center;gap:14px;direction:ltr;font-size:clamp(56px,13vh,110px);line-height:1;color:var(--line)}
+#stars i{font-style:normal}#stars i.on{color:var(--sun);animation:pop .5s backwards}
+#stars i:nth-child(2){animation-delay:.25s}#stars i:nth-child(3){animation-delay:.5s}
+@keyframes pop{from{transform:scale(0) rotate(-120deg)}60%{transform:scale(1.35)}}
+.numbers{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.numbers div{background:var(--soft);border-radius:18px;padding:4px 22px;min-width:150px}
+.numbers b{display:block;font:800 34px/1.35 var(--display);direction:ltr}.numbers span{font-size:14px;color:var(--muted)}
+#newBadges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}#newBadges:empty{display:none}
+.won{border:2px solid var(--sun);background:rgba(255,197,49,.18);border-radius:30px;padding:2px 16px;font:700 16px/1.8 var(--display)}
+#weak{font-size:17px;color:var(--muted)}
+.actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding-bottom:6px}
+.actions button{height:64px;min-width:175px;font-size:21px}
+.bigSign{font:800 clamp(64px,14vh,120px)/1.1 var(--display);color:var(--blue)}
+.record{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;direction:rtl;text-align:center}
+.record .count{font:800 clamp(30px,6vh,52px)/1.3 var(--display)}.record .track{width:100%;height:16px}
+.whyRow{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:18px;align-items:center;margin-top:12px;
+ background:var(--soft);border-radius:20px;padding:14px;direction:ltr}
+.whyRow figure{text-align:center}.whyRow img{width:clamp(130px,29vh,230px);aspect-ratio:1;image-rendering:pixelated;
+ border-radius:14px;background:#000;display:block}
+.whyRow figcaption{font:700 14px/2 var(--display);direction:rtl}
+.whyText{direction:rtl;line-height:1.9;font-size:17px}.whyText b{display:block;font:800 25px/1.6 var(--display)}
+.scale{height:12px;border-radius:9px;margin:8px 0 2px;background:linear-gradient(90deg,#d00000,#ffe600,#00d4ff,#00008b)}
+.scaleNames{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.navigate{display:flex;gap:12px;align-items:center}.navigate button{height:52px;min-width:110px}
+.shapesMatrix td,.shapesMatrix th{font-size:15px}
+
+.overlay{position:fixed;inset:0;background:rgba(6,11,34,.72);display:none;z-index:5;padding:20px 110px;overflow:auto}
+.overlay.active{display:block}
+.box{max-width:960px;margin:auto;background:var(--card);border-radius:26px;padding:18px 20px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.box>header{position:sticky;top:-20px;z-index:6;background:var(--card);padding:8px 0 12px}
+.box>header h2{font-size:23px;margin:0}.box>header button{height:48px}
+.box>header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0}
+.designs{display:flex;gap:14px}.designs button{height:56px;min-width:130px}
+.box h2{margin:14px 0 6px}
+iframe{width:100%;height:72vh;border:0;border-radius:16px;background:#eef2ff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:10px;text-align:center}
+.cards div{background:var(--soft);border-radius:18px;padding:8px}
+.cards b{display:block;font:800 30px/1.4 var(--display)}.cards span{font-size:14px;color:var(--muted)}
+.compare{margin-bottom:10px;direction:ltr}.compare p{display:flex;justify-content:space-between}.compare .track{height:18px}
+svg.chart{width:100%;max-width:760px;display:block;margin:auto;height:auto;direction:ltr}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+.matrix{direction:ltr;table-layout:fixed;font-size:13px}.matrix td,.matrix th{border:1px solid var(--line);padding:6px 1px}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}
+.badges div{border:2px solid var(--sun);background:rgba(255,197,49,.15);border-radius:18px;padding:8px}
+.badges span{font-size:32px;display:block}.badges b{display:block;font-family:var(--display)}.badges small{color:var(--muted)}
+.badges div.locked{border:2px dashed var(--line);background:transparent}.badges div.locked span{filter:grayscale(1);opacity:.4}
+.gestureCards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;text-align:center}
+.gestureCards div{background:var(--soft);border-radius:20px;padding:12px 8px}
+.gestureCards span{font-size:54px;display:block;line-height:1.35}.gestureCards b{font:700 19px var(--display);display:block}
+.gestureCards small{color:var(--muted);font-size:14px}
+ol{padding-inline-start:24px;line-height:2.1;font-size:17px}
+.certificate{background:#fffdf6;color:#14224a;border:12px double #d99a00;border-radius:12px;text-align:center;padding:3vh 24px}
+.certificate h3{font-size:clamp(28px,6vh,46px);color:#1f42b5}
+.certificate .who{font:800 clamp(32px,7.5vh,60px)/1.6 var(--display);border-bottom:4px solid #ffc531;display:inline-block;padding:0 40px}
+.certificate p{font-size:19px;margin-top:8px}.certificate .gold{font-size:44px;color:#d99a00;letter-spacing:8px;direction:ltr}
+.certificate footer{display:flex;justify-content:space-between;margin-top:2vh;color:#55668f;font-size:15px}
+
+.scrollers{position:fixed;left:16px;top:40%;display:flex;flex-direction:column;gap:30px;z-index:7}
+.scrollers button{width:78px;height:78px;font-size:28px}
+.box.menu{max-width:460px;display:flex;flex-direction:column;gap:22px;text-align:center;margin-top:8vh;padding:26px}
+.menu button{height:76px;font-size:24px}
+#typed{font:800 28px/1.6 var(--display);text-align:center;min-height:50px;border-bottom:4px solid var(--sun);margin-bottom:10px}
+#known{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:14px}#known:empty{display:none}
+#keys{display:grid;grid-template-columns:repeat(10,1fr);gap:11px;padding-bottom:6px}
+#keys button{height:clamp(50px,8.4vh,66px);font-size:27px;padding:0}
+#keys button.wide{grid-column:span 2;font-size:20px;background:var(--blue);color:#fff;border-color:var(--blue)}
+#keys button.wide.over{border-color:var(--sun)}
+#keys button.done{grid-column:1/-1}
+
+#cursor{--p:0deg;position:fixed;width:54px;height:54px;border-radius:50%;pointer-events:none;z-index:9;display:none;
+ transform:translate(-50%,-50%);transition:left .1s,top .1s;
+ background:conic-gradient(var(--sun) var(--p),#ffffffe6 0);box-shadow:0 0 0 2px rgba(20,34,74,.6),0 6px 18px rgba(0,0,0,.35)}
+#cursor::after{content:"";position:absolute;inset:8px;border-radius:50%;background:rgba(47,91,234,.7)}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:8;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.goodbye{margin:auto;text-align:center}
+
+.box.pin{max-width:430px;text-align:center}
+#pinHint{min-height:52px;line-height:1.7}
+#pinDots{display:flex;justify-content:center;gap:18px;direction:ltr;margin:4px 0 14px}
+#pinDots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--blue)}#pinDots i.on{background:var(--sun);border-color:var(--sun-d)}
+#pinPad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;direction:ltr;padding-bottom:6px}
+#pinPad button{height:clamp(52px,9vh,70px);font-size:29px}
+#pinPad button:last-child{grid-column:span 2}
+.names{display:flex;flex-wrap:wrap;gap:16px;padding:10px 0}.names button{height:72px;min-width:180px;font-size:21px}
+.people{display:flex;flex-direction:column;gap:10px}
+.people div{display:flex;align-items:center;gap:14px;background:var(--soft);border-radius:18px;padding:8px 14px}
+.people b{font-family:var(--display);font-size:19px;min-width:130px}.people span{flex:1;color:var(--muted);font-size:14px}
+.people button{height:52px;min-width:120px}
+.advice{background:rgba(255,197,49,.18);border:2px solid var(--sun);border-radius:18px;padding:10px 16px;font:700 18px/1.8 var(--display)}
+.won-list{line-height:2.2}
+@media(max-height:700px){
+ #pinHint{min-height:0}#pinPad{gap:10px}
+ .hero p,.hero svg{display:none}header{padding-top:6px}nav button{height:44px}.dock span{font-size:18px;line-height:1.3}
+ .card{padding:8px 12px}main{gap:10px 14px}.column{gap:8px}h2{font-size:17px}
+}
+@media(max-width:1300px){nav button{padding:4px 10px;font-size:14px}nav svg,.logo small{display:none}}
+@media(max-width:1050px){
+ body{height:auto}
+ body[data-screen] main{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:none}
+ body[data-screen] main>*,body[data-screen] .screen.active>*{grid-area:auto}
+ .stage{aspect-ratio:4/3;order:-1}.gestureCards,.badges{grid-template-columns:1fr 1fr}.levels{grid-template-columns:1fr 1fr}
+ .whyRow{grid-template-columns:1fr 1fr}.whyText{grid-column:1/-1}
+ .overlay{padding:16px 16px 16px 100px}#keys{grid-template-columns:repeat(6,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.hero path{stroke-dashoffset:0}.confetti{display:none}}
+</style>
+</head>
+<body data-screen="home">
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#2f5bea"/><path d="M10 34C16 12 24 10 24 22s8 12 14-10" fill="none" stroke="#ffc531" stroke-width="5" stroke-linecap="round"/></svg>
+    AirTutor <small>PRO</small>
+  </div>
+  <nav>
+    <button data-hand id="howButton"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 17h.01"/></svg>إزاي تلعب</button>
+    <button data-hand id="profileButton"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>إنجازاتي</button>
+    <button data-hand id="labButton"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/></svg>مختبر الـAI</button>
+    <button data-hand id="teacherButton"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM12 16v5M8 21h8M7 12l3-3 3 2 4-4"/></svg>لوحة المدرس</button>
+    <button data-hand id="parentButton"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M2 21c.5-5 3-7 6-7s5.500 2 6 7M14 20c.3-3 1.500-4.500 3-4.500s3.500 1.500 4 4.500"/></svg>ولي الأمر</button>
+    <button data-hand id="evalButton"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg>تقييم الموديل</button>
+    <button data-hand id="themeButton"><span id="themeName">🌙 ليلي</span></button>
+    <button data-hand id="quit"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg>خروج</button>
+  </nav>
+</header>
+
+<main>
+  <div class="stage">
+    <img src="/video" alt="الكاميرا">
+    <div class="chip" id="mode">...</div>
+    <div id="message" role="status"></div>
+    <div id="error" hidden></div>
+  </div>
+
+  <div class="screen active" id="home">
+    <section id="setup">
+      <div class="hero">
+        <h1 id="greeting">اكتب الإجابة في الهوا</h1>
+        <svg viewBox="0 0 430 26" preserveAspectRatio="none" aria-hidden="true"><path d="M424 9C330 22 270 3 190 13S70 22 6 12"/></svg>
+        <p>الكاميرا بتتابع إيدك، والذكاء الاصطناعي بيقرا خطك ويصحح لك. شاور على أي زرار واثبت.</p>
+      </div>
+      <div class="nameRow">
+        <input id="name" maxlength="24" placeholder="اسمك لسه فاضي" autocomplete="off" aria-label="اسم الطالب">
+        <button data-hand id="openKeys" class="sunny">⌨️ اكتب اسمك بإيدك</button>
+      </div>
+      <div class="choices">
+        <div class="segment">
+          <button data-hand data-lang="en" class="on">English 123</button>
+          <button data-hand data-lang="ar">عربي ١٢٣</button>
+        </div>
+        <div class="segment">
+          <button data-hand data-timed="0" class="on">🎯 5 أسئلة</button>
+          <button data-hand data-timed="1">⏱️ تحدي 90 ثانية</button>
+        </div>
+      </div>
+      <p class="hint" id="noArabic"></p>
+      <div class="levels">
+        <button data-hand data-level="EASY" class="easy"><b>+</b>سهل<small>جمع أرقام صغيرة</small></button>
+        <button data-hand data-level="MEDIUM" class="medium"><b>+ −</b>متوسط<small>جمع وطرح</small></button>
+        <button data-hand data-level="HARD" class="hard"><b>+ − ×</b>صعب<small>ومعاهم الضرب</small></button>
+        <button data-hand data-level="EXPERT" class="expert"><b>+−×÷</b>خبير<small>ومعاهم القسمة</small></button>
+        <button data-hand id="shapesButton" class="shapesLevel"><b>△○□</b>أشكال<small>ارسم الشكل</small></button>
+      </div>
+    </section>
+    <section class="card" id="leader"><h2>🏆 أبطال AirTutor</h2><div id="board"></div></section>
+  </div>
+
+  <div class="screen" id="play">
+    <div class="column" id="leftColumn">
+      <div class="card question">
+        <div id="question"></div>
+        <div class="dots" id="dots"></div>
+        <div class="stats"><span id="who"></span><span id="score"></span></div>
+      </div>
+      <div class="badgeRow" id="pills">
+        <div class="card pill" id="streakPill"><b id="streak">0</b><span>🔥 صح ورا بعض</span></div>
+        <div class="card pill" id="timePill"><b id="clock" dir="ltr"></b><span id="clockName">السؤال</span></div>
+      </div>
+      <div class="card" id="helpCard"><h2 id="helpTitle">💡 مساعدة بالصور</h2><div id="helpArea"></div></div>
+    </div>
+    <div class="column" id="rightColumn">
+      <div class="card" id="visionCard"><h2 id="visionTitle">👁️ الـAI شايف إيه؟</h2><div id="vision"></div></div>
+      <div class="card" id="skillsCard"><h2>🧠 تتبع المعرفة</h2><div id="skills"></div></div>
+    </div>
+  </div>
+
+  <div class="screen" id="result">
+    <section class="card" id="resultCard">
+      <h2 id="resultName"></h2>
+      <div id="stars"></div>
+      <div class="numbers">
+        <div><b id="final"></b><span id="finalName">إجابة صحيحة</span></div>
+        <div id="pointsBox"><b id="points"></b><span>نقطة جديدة</span></div>
+        <div id="streakBox"><b id="bestStreak"></b><span>أطول سلسلة</span></div>
+      </div>
+      <div id="newBadges"></div>
+      <p id="weak"></p>
+      <div class="actions">
+        <button data-hand id="again" class="primary">الرئيسية</button>
+        <button data-hand id="reportButton">📊 التقرير</button>
+        <button data-hand id="whyButton" data-why>🔥 ليه؟</button>
+        <button data-hand id="useButton" class="sunny" hidden></button>
+        <button data-hand id="certificateButton" class="sunny">🎓 شهادتي</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="dock">
+    <div data-g="DRAW"><span>🤏</span><b>لمّ صباعين: رسم</b></div>
+    <div data-g="PAUSE"><span>🖐️</span><b>سيبهم: وقف</b></div>
+    <div data-g="CHECK"><span>✌️</span><b>اثبت: تصحيح</b></div>
+    <div data-g="CLEAR"><span>✊</span><b>اثبت: مسح</b></div>
+    <div data-g="MENU"><span>🖖</span><b>3 صوابع: القائمة</b></div>
+    <div data-g="LIKE"><span>👍</span><b>اثبت: عيد السؤال</b></div>
+  </div>
+</main>
+
+<div class="overlay" id="reportBox"><div class="box">
+  <header><h2>تقريري</h2><div class="designs">
+    <button data-hand data-design="space">🚀 الفضاء</button><button data-hand data-design="treasure">🗺️ الكنز</button>
+    <button data-hand data-design="card">⚔️ البطل</button></div><button data-hand class="close">✕ إغلاق</button></header>
+  <div class="scrollers"><button data-hand data-repeat data-scroll="-1">▲</button><button data-hand data-repeat data-scroll="1">▼</button></div>
+  <iframe id="reportFrame" title="التقرير"></iframe>
+</div></div>
+
+<div class="overlay" id="evalBox"><div class="box">
+  <header><h2>📈 تقييم الموديلات</h2><button data-hand class="close">✕ إغلاق</button></header>
+  <div class="scrollers"><button data-hand data-repeat data-scroll="-1">▲</button><button data-hand data-repeat data-scroll="1">▼</button></div>
+  <div id="evaluation"></div>
+</div></div>
+
+<div class="overlay" id="labBox"><div class="box">
+  <header><h2>🧪 مختبر الـAI: الموديل يتعلم من خطك</h2><button data-hand class="close">✕ إغلاق</button></header>
+  <div class="scrollers"><button data-hand data-repeat data-scroll="-1">▲</button><button data-hand data-repeat data-scroll="1">▼</button></div>
+  <p class="hint" id="labWho"></p>
+  <div class="actions" style="margin-top:12px"><button data-hand data-collect="en" class="primary">اجمع أرقام English</button>
+    <button data-hand data-collect="ar" class="sunny">اجمع أرقام عربي</button></div>
+  <div id="labData"></div>
+  <h2>✋ موديل إشارات الإيد</h2>
+  <p class="hint">هتسجل 6 إشارات مرتين (حوالي دقيقتين): لفة للتدريب ولفة للاختبار.</p>
+  <div class="actions" style="margin-top:10px"><button data-hand id="recordGestures" class="primary">⏺️ سجل إشاراتي</button>
+    <button data-hand id="useGestures" class="sunny"></button><button data-hand id="forgetGestures">🗑️ امسح التسجيلات</button></div>
+  <div id="gestureData"></div>
+</div></div>
+
+<div class="overlay" id="pinBox"><div class="box pin">
+  <header><h2 id="pinTitle">🔒 الرقم السري</h2><button data-hand class="close">✕ إغلاق</button></header>
+  <p id="pinHint" class="hint" role="status"></p>
+  <div id="pinDots" aria-label="الأرقام المكتوبة"><i></i><i></i><i></i><i></i></div>
+  <div id="pinPad"></div>
+</div></div>
+
+<div class="overlay" id="parentBox"><div class="box">
+  <header><h2 id="parentTitle">👪 صفحة ولي الأمر</h2><button data-hand class="close">✕ إغلاق</button></header>
+  <div class="scrollers"><button data-hand data-repeat data-scroll="-1">▲</button><button data-hand data-repeat data-scroll="1">▼</button></div>
+  <div id="parent"></div>
+</div></div>
+
+<div class="overlay" id="teacherBox"><div class="box">
+  <header><h2>🧑‍🏫 لوحة المدرس</h2><button data-hand class="close">✕ إغلاق</button></header>
+  <div class="scrollers"><button data-hand data-repeat data-scroll="-1">▲</button><button data-hand data-repeat data-scroll="1">▼</button></div>
+  <div id="teacher"></div>
+</div></div>
+
+<div class="overlay" id="profileBox"><div class="box">
+  <header><h2 id="profileTitle">إنجازاتي</h2><button data-hand class="close">✕ إغلاق</button></header>
+  <div class="scrollers"><button data-hand data-repeat data-scroll="-1">▲</button><button data-hand data-repeat data-scroll="1">▼</button></div>
+  <div id="profile"></div>
+</div></div>
+
+<div class="overlay" id="howBox"><div class="box">
+  <header><h2>إزاي تلعب بإيدك</h2><button data-hand class="close">✕ إغلاق</button></header>
+  <div class="gestureCards">
+    <div><span>🤏</span><b>رسم</b><small>لمّ الإبهام والسبابة وحرك إيدك</small></div>
+    <div><span>🖐️</span><b>وقف</b><small>سيب صباعينك عشان ترفع القلم</small></div>
+    <div><span>✌️</span><b>تصحيح</b><small>ارفع صباعين واثبت</small></div>
+    <div><span>✊</span><b>مسح</b><small>اقفل إيدك واثبت</small></div>
+    <div><span>🖖</span><b>القائمة</b><small>ارفع 3 صوابع واثبت</small></div>
+  </div>
+  <h2>خطوات اللعب</h2>
+  <ol><li>اكتب اسمك واختار اللغة والمستوى.</li><li>اقرا المسألة، واكتب الإجابة بحجم كبير في الهوا.</li>
+    <li>اعمل ✌️ واستنى المربع يتملي.</li><li>لو الإجابة غلط، هتظهر لك مساعدة بالصور وتجرب تاني.</li></ol>
+</div></div>
+
+<div class="overlay" id="certificateBox"><div class="box">
+  <header><h2>شهادة تفوق</h2><button data-hand class="close">✕ إغلاق</button></header>
+  <div class="certificate">
+    <h3>شهادة تفوق من AirTutor</h3>
+    <p>تُمنح إلى</p>
+    <div class="who" id="certName"></div>
+    <p id="certText"></p>
+    <div class="gold">★★★</div>
+    <footer><span id="certDate"></span><span>إجابات مكتوبة في الهوا ✨</span></footer>
+  </div>
+</div></div>
+
+<div class="overlay" id="keysBox"><div class="box">
+  <header><h2>⌨️ شاور على الحرف واثبت</h2><button data-hand class="close">✕ إغلاق</button></header>
+  <div id="typed"></div>
+  <div id="known"></div>
+  <div id="keys"></div>
+</div></div>
+
+<div class="overlay" id="pauseBox"><div class="box menu">
+  <h2>⏸️ اللعب واقف</h2>
+  <button data-hand id="resume" class="primary">▶ كمل اللعب</button>
+  <button data-hand id="pauseWhy" data-why>🔥 ليه الـAI قال كده؟</button>
+  <button data-hand id="back" class="sunny">↩ القائمة الرئيسية</button>
+  <button data-hand id="pauseQuit" class="danger">⏻ خروج</button>
+</div></div>
+
+<div class="overlay" id="quitBox"><div class="box menu">
+  <h2>متأكد إنك عايز تخرج؟</h2>
+  <button data-hand id="yesQuit" class="danger">أيوه، خروج</button>
+  <button data-hand class="close primary">لأ، ارجع</button>
+</div></div>
+
+<div class="overlay" id="whyBox"><div class="box">
+  <header><h2>🔥 ليه الـAI قال كده؟</h2><div class="navigate">
+    <button data-hand id="whyBefore">السابق</button><span id="whyPlace"></span><button data-hand id="whyAfter">التالي</button></div>
+    <button data-hand class="close">✕ إغلاق</button></header>
+  <div class="scrollers"><button data-hand data-repeat data-scroll="-1">▲</button><button data-hand data-repeat data-scroll="1">▼</button></div>
+  <div id="why"></div>
+</div></div>
+
+<div id="cursor"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const MODES = {"NO HAND":"✋ مفيش إيد","DRAW":"✍️ رسم","PAUSE":"⏸️ وقف","CHECK":"✅ تصحيح","CLEAR":"🧹 مسح","MENU":"☰ القائمة","LIKE":"👍 عيد السؤال","RECORD":"⏺️ تسجيل"};
+const LEVEL_NAMES = {EASY:"السهل", MEDIUM:"المتوسط", HARD:"الصعب", EXPERT:"الخبير"};
+const AR = t => String(t).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const DWELL = 1200;
+let lang = "en", timed = false, shownName = null, helpKey = null, lastResult = "";
+let state = null, lastScreen = "", lastReading = -1, lastCelebrate = null, over = null, since = 0, used = false, smooth = null;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function post(path, data = {}) {
+  return fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)});
+}
+function table(titles, rows) {
+  const t = el("table"), head = t.insertRow();
+  titles.forEach(x => head.appendChild(el("th", x)));
+  rows.forEach(r => { const tr = t.insertRow(); r.forEach(x => tr.insertCell().textContent = x); });
+  return t;
+}
+function openBox(id) { $(id).classList.add("active"); $(id).scrollTop = 0; }
+
+// ---------- home ----------
+async function loadBoard() {
+  const rows = await (await fetch("/leaderboard")).json();
+  if (!rows.length) { $("board").replaceChildren(el("p", "لسه مفيش نتايج. العب أول جولة وبقى أول بطل.", "hint")); return; }
+  const podium = el("div", undefined, "podium");
+  rows.slice(0, 3).forEach((r, i) => {
+    const place = el("div", undefined, "place " + ["first", "second", "third"][i]);
+    place.append(el("strong", r.name), el("div", ["🥇","🥈","🥉"][i] + " " + r.points + " نقطة"));
+    podium.append(place);
+  });
+  $("board").replaceChildren(podium);
+}
+function greet() {
+  const name = $("name").value.trim();
+  if (name === shownName) return;
+  shownName = name;
+  $("greeting").textContent = name ? "جاهز يا " + name + "؟" : "اكتب الإجابة في الهوا";
+}
+
+document.querySelectorAll("[data-level]").forEach(b => b.onclick = () => {
+  const name = $("name").value.trim();
+  if (!name) { $("name").classList.add("need"); openKeys(); return; }
+  $("name").classList.remove("need"); $("name").blur();
+  post("/start", {name, level: b.dataset.level, lang, timed});
+});
+function choose(attribute, button) {
+  document.querySelectorAll(`[data-${attribute}]`).forEach(x => x.classList.toggle("on", x === button));
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
+  if (b.dataset.lang === "ar" && !state?.hasArabic) {
+    $("noArabic").textContent = "الأول شغل train_arabic.py مرة واحدة، وبعدين شغل البرنامج من جديد"; return;
+  }
+  lang = b.dataset.lang; choose("lang", b); $("noArabic").textContent = "";
+});
+document.querySelectorAll("[data-timed]").forEach(b => b.onclick = () => { timed = b.dataset.timed === "1"; choose("timed", b); });
+$("shapesButton").onclick = () => {
+  const name = $("name").value.trim();
+  if (!name) { $("name").classList.add("need"); openKeys(); return; }
+  if (!state?.hasShapes) { $("noArabic").textContent = "الأول شغل train_shapes.py مرة واحدة، وبعدين شغل البرنامج من جديد"; return; }
+  $("name").classList.remove("need"); $("name").blur(); $("noArabic").textContent = "";
+  post("/shapes", {name});
+};
+$("back").onclick = $("again").onclick = () => post("/menu");
+$("resume").onclick = () => post("/resume");
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("themeName").textContent = theme === "night" ? "☀️ نهاري" : "🌙 ليلي";
+  try { localStorage.setItem("airtutor-theme", theme); } catch (e) {}
+}
+$("themeButton").onclick = () => setTheme(document.documentElement.dataset.theme === "night" ? "day" : "night");
+try { setTheme(localStorage.getItem("airtutor-theme") || "day"); } catch (e) {}
+
+// ---------- the air keyboard ----------
+function setName(v) { $("name").value = v.slice(0, 24); $("typed").textContent = v.slice(0, 24); }
+function key(label, action, cls) {
+  const b = el("button", label, cls); b.dataset.hand = ""; b.onclick = action; return b;
+}
+$("keys").append(...[..."ابتثجحخدذرزسشصضطظعغفقكلمنهويىةأإآئءؤ"].map(c =>
+  key(c, () => setName($("name").value + c))),
+  key("مسافة", () => setName($("name").value + " "), "wide"),
+  key("⌫ مسح", () => setName($("name").value.slice(0, -1)), "wide"),
+  key("✔ تم", () => $("keysBox").classList.remove("active"), "wide done"));
+async function openKeys() {
+  setName($("name").value);
+  openBox("keysBox");
+  const rows = await (await fetch("/leaderboard")).json();
+  $("known").replaceChildren(...rows.slice(0, 5).map(r =>
+    key("👤 " + r.name, () => { setName(r.name); $("keysBox").classList.remove("active"); })));
+}
+$("openKeys").onclick = openKeys;
+
+document.querySelectorAll("[data-scroll]").forEach(b => b.onclick = () => {
+  const box = b.closest(".overlay"), frame = box.querySelector("iframe");
+  (frame ? frame.contentWindow : box).scrollBy({top: b.dataset.scroll * 300, behavior: "smooth"});
+});
+// every student keeps the report design he likes
+function showReport(design) {
+  const memory = "airtutor-report:" + (state?.name || "");
+  try {
+    if (design) localStorage.setItem(memory, design);
+    else design = localStorage.getItem(memory);
+  } catch (e) {}
+  design = design || "space";
+  document.querySelectorAll("[data-design]").forEach(b => b.classList.toggle("primary", b.dataset.design === design));
+  $("reportFrame").src = `/report?style=${design}&t=${Date.now()}`;
+}
+$("reportButton").onclick = () => { showReport(); openBox("reportBox"); };
+document.querySelectorAll("[data-design]").forEach(b => b.onclick = () => showReport(b.dataset.design));
+$("howButton").onclick = () => openBox("howBox");
+$("certificateButton").onclick = () => {
+  const r = state?.result; if (!r) return;
+  $("certName").textContent = state.name;
+  $("certText").textContent = `لحل ${r.score} من ${r.total} مسائل صح في المستوى ${LEVEL_NAMES[r.level]}`;
+  $("certDate").textContent = r.date;
+  openBox("certificateBox");
+};
+document.querySelectorAll(".close").forEach(b => b.onclick = () => b.closest(".overlay").classList.remove("active"));
+$("quit").onclick = $("pauseQuit").onclick = () => {
+  document.querySelectorAll(".overlay").forEach(o => o.classList.remove("active"));
+  openBox("quitBox");
+};
+$("yesQuit").onclick = async () => {
+  await post("/quit"); state = "closed";
+  document.body.replaceChildren(el("h1", "تم إغلاق AirTutor، تقدر تقفل الصفحة 👋", "goodbye"));
+};
+
+// ---------- reports ----------
+function cardRow(items) {
+  const cards = el("div", undefined, "cards");
+  items.forEach(([v, label]) => {
+    const c = el("div"), b = el("b", v); b.dir = "auto"; c.append(b, el("span", label)); cards.append(c);
+  });
+  return cards;
+}
+function matrixTable(matrix, name) {
+  const m = el("table", undefined, "matrix"), head = m.insertRow();
+  head.appendChild(el("th", ""));
+  for (let i = 0; i < matrix.length; i++) head.appendChild(el("th", name(i)));
+  matrix.forEach((row, i) => {
+    const tr = m.insertRow(); tr.appendChild(el("th", name(i)));
+    const total = row.reduce((a, b) => a + b, 0) || 1;
+    row.forEach((v, j) => {
+      const c = tr.insertCell(); c.textContent = v;
+      const strength = i === j ? v / total : Math.min(v / total * 40, 1);
+      c.style.background = `rgba(${i === j ? "22,163,110" : "230,76,60"},${v ? Math.max(strength * .75, .14) : 0})`;
+    });
+  });
+  return m;
+}
+function bar(label, value, text) {
+  const d = el("div", undefined, "compare"), p = el("p"), t = el("div", undefined, "track"), fill = el("div");
+  p.append(el("span", label), el("span", text)); [...p.children].forEach(c => c.dir = "auto"); fill.style.width = value + "%"; t.append(fill); d.append(p, t); return d;
+}
+// lines: [{name, values}], all values are percents
+function lineChart(lines, low) {
+  const ns = "http://www.w3.org/2000/svg", colors = ["#e08a00", "#2f7ae5"];
+  const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 600 230"); svg.setAttribute("class", "chart");
+  const add = (tag, a, text) => {
+    const e = document.createElementNS(ns, tag); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v));
+    if (text !== undefined) e.textContent = text; svg.append(e);
+  };
+  const X = (i, n) => n < 2 ? 315 : 60 + i * 510 / (n - 1), Y = v => 190 - (v - low) / (100 - low) * 170;
+  [low, (low + 100) / 2, 100].forEach(v => {
+    add("line", {x1: 55, x2: 580, y1: Y(v), y2: Y(v), style: "stroke:var(--line)"});
+    add("text", {x: 4, y: Y(v) + 4, "font-size": 12, style: "fill:var(--muted)"}, +v.toFixed(1) + "%");
+  });
+  lines.forEach((m, k) => {
+    add("polyline", {fill: "none", stroke: colors[k], "stroke-width": 3,
+      points: m.values.map((v, i) => X(i, m.values.length) + "," + Y(v)).join(" ")});
+    m.values.forEach((v, i) => add("circle", {cx: X(i, m.values.length), cy: Y(v), r: 4, fill: colors[k]}));
+    if (m.name) add("text", {x: 70 + k * 220, y: 226, fill: colors[k], "font-size": 14}, "■ " + m.name);
+  });
+  lines[0].values.forEach((_, i) => add("text", {x: X(i, lines[0].values.length) - 3, y: 208, "font-size": 11,
+    style: "fill:var(--muted)"}, i + 1));
+  return svg;
+}
+$("evalButton").onclick = async () => {
+  openBox("evalBox");
+  const box = $("evaluation");
+  box.replaceChildren(el("p", "جاري اختبار الموديل على 10,000 صورة...", "hint"));
+  const {english, arabic, shapes, gestures} = await (await fetch("/evaluation")).json();
+  const matrixNote = () => el("p", "الصفوف: الرقم الحقيقي | الأعمدة: توقع الموديل", "hint");
+  const parts = [];
+  if (arabic) {
+    parts.push(el("h2", "⚖️ مقارنة موديلين على الأرقام العربي (دقة الاختبار)"));
+    arabic.models.forEach(m => parts.push(bar(m.name, m.accuracy, `${m.accuracy}% | ${m.parameters.toLocaleString("en")} parameters`)));
+    const lines = arabic.models.map(m => ({name: m.name, values: m.history}));
+    parts.push(el("h2", "تطور الدقة أثناء التدريب (Validation لكل Epoch)"),
+      lineChart(lines, Math.floor(Math.min(...lines.flatMap(l => l.values)) - 1)));
+    parts.push(el("h2", "مصفوفة الأخطاء: CNN العربي"), matrixNote(), matrixTable(arabic.matrix, AR));
+  } else parts.push(el("p", "المقارنة والأرقام العربي هيظهروا بعد تشغيل train_arabic.py", "hint"));
+  parts.push(el("h2", "🔢 موديل الأرقام الإنجليزي (CNN)"));
+  if (english.error) parts.push(el("p", "الاختبار ماكملش: " + english.error, "hint"));
+  else parts.push(cardRow([[english.accuracy + "%", "دقة الاختبار"], [english.wrong + " / " + english.count, "أخطاء"],
+      [english.parameters.toLocaleString("en"), "عدد معاملات الشبكة"]]), matrixNote(), matrixTable(english.matrix, i => i));
+  parts.push(el("h2", "📐 موديل الأشكال (CNN على رسومات Quick, Draw!)"));
+  if (shapes) {
+    const names = ["○", "□", "△", "☆", "✕"], m = matrixTable(shapes.matrix, i => names[i]);
+    m.classList.add("shapesMatrix");
+    parts.push(cardRow([[shapes.accuracy + "%", "دقة الاختبار"], [shapes.train.toLocaleString("en"), "رسمة للتدريب"],
+      [shapes.count.toLocaleString("en"), "رسمة للاختبار"]]), matrixNote(),
+      el("p", "✕ معناها رسمة مش شكل (خط أو شخبطة)", "hint"), m);
+  } else parts.push(el("p", "هيظهر بعد تشغيل train_shapes.py", "hint"));
+  parts.push(el("h2", "✋ موديل إشارات الإيد"));
+  if (gestures) parts.push(...gestureResults(gestures));
+  else parts.push(el("p", "هيظهر بعد تسجيل الإشارات من مختبر الـAI", "hint"));
+  box.replaceChildren(...parts);
+};
+
+function gestureResults(g) {
+  const icons = ["🤏", "🖐️", "✌️", "✊", "🖖", "👍"];
+  return [cardRow([[g.accuracy + "%", "دقة الموديل (6 إشارات)"], [g.train_frames, "صورة للتدريب"], [g.test_frames, "صورة للاختبار"]]),
+    bar("موديلي (5 إشارات مشتركة)", g.model_shared, g.model_shared + "%"),
+    bar("القواعد المكتوبة بالإيد (نفس الصور)", g.rules_shared, g.rules_shared + "%"),
+    el("p", "الاختبار على لفة تسجيل تانية الموديل متدربش عليها. الصفوف: الإشارة الحقيقية | الأعمدة: توقع الموديل", "hint"),
+    matrixTable(g.matrix, i => icons[i])];
+}
+
+$("profileButton").onclick = async () => {
+  const name = $("name").value.trim() || state?.name;
+  if (!name) { openKeys(); return; }
+  openBox("profileBox");
+  const p = await (await fetch("/profile?name=" + encodeURIComponent(name))).json();
+  $("profileTitle").textContent = "إنجازات " + p.name;
+  const parts = [cardRow([[p.points, "نقطة"], [p.rounds, "جولة"], [p.accuracy + "%", "الدقة"], [p.streak, "أطول سلسلة"]])];
+  const badges = el("div", undefined, "badges");
+  p.badges.forEach(b => {
+    const d = el("div", undefined, b.earned ? "" : "locked");
+    d.append(el("span", b.icon), el("b", b.name), el("small", b.earned ? "اتكسب ✔" : b.how)); badges.append(d);
+  });
+  parts.push(el("h2", `الأوسمة (${p.badges.filter(b => b.earned).length} من ${p.badges.length})`), badges);
+  parts.push(el("h2", "تقدمك: الدقة في آخر الجولات"));
+  parts.push(p.history.length ? lineChart([{values: p.history.map(h => Math.round(100 * h.score / h.total))}], 0)
+    : el("p", "العب جولة عشان يبدأ الرسم البياني", "hint"));
+  if (p.mastery.length) parts.push(el("h2", "🧠 نسبة الإتقان (Knowledge Tracing)"),
+    ...p.mastery.map(k => bar(k.name + (k.done ? " ✔ متقن" : ""), k.percent,
+      `إتقان ${k.percent}% | متوقع المسألة الجاية صح: ${k.next}%`)));
+  if (p.skills.length) parts.push(el("h2", "أداؤك في كل عملية"),
+    ...p.skills.map(k => bar(k.name, k.percent, `${k.percent}% (${k.total} سؤال)`)));
+  $("profile").replaceChildren(...parts);
+};
+
+$("labButton").onclick = async () => {
+  openBox("labBox");
+  const name = $("name").value.trim();
+  $("labWho").textContent = name ? "الكاتب الحالي: " + name + " (كل شخص يكتب باسمه)"
+    : "اكتب اسم اللي هيكتب الأول من الشاشة الرئيسية";
+  const data = await (await fetch("/lab")).json(), parts = [];
+  [["en", "الإنجليزي"], ["ar", "العربي"]].forEach(([k, title]) => {
+    const d = data[k], r = d.result;
+    parts.push(el("h2", `${title}: ${d.samples} صورة من ${d.people} أشخاص`));
+    if (!r) { parts.push(el("p", "اجمع 40 صورة على الأقل، وبعدين شغل finetune.py من VS Code", "hint")); return; }
+    parts.push(bar("قبل التدريب", r.before, r.before + "%"), bar("بعد التدريب", r.after, r.after + "%"),
+      el("p", `اتقاست على ${r.samples} صورة من ${r.people} أشخاص، وكل صورة اتختبرت بموديل متدربش عليها (${r.method === "person" ? "كل مرة شخص جديد" : "تقسيم لـ5 أجزاء"})`, "hint"),
+      el("p", `دقة البيانات الأصلية: ${r.original_before}% قبل، و${r.original_after}% بعد`, "hint"),
+      el("p", r.use ? "✅ الموديل الجديد هو المستخدم (بعد إعادة تشغيل البرنامج)" : "مفيش تحسن واضح، فالموديل القديم هو المستخدم", "hint"));
+  });
+  $("labData").replaceChildren(...parts);
+  showGestureLab(data.gestures);
+};
+let gestureLab = null;
+function showGestureLab(g) {
+  gestureLab = g;
+  const on = !!g.result?.use;
+  $("useGestures").hidden = !g.ready;
+  $("useGestures").textContent = on ? "🤖 موديلي شغال: وقفه" : "🤖 استخدم موديلي";
+  $("forgetGestures").hidden = !g.frames;
+  $("forgetGestures").textContent = "🗑️ امسح التسجيلات";
+  const parts = [];
+  if (g.training) parts.push(el("p", "⏳ الموديل بيتدرب...", "hint"));
+  else if (g.result) parts.push(...gestureResults(g.result));
+  $("gestureData").replaceChildren(...parts);
+}
+async function refreshGestureLab() { showGestureLab((await (await fetch("/lab")).json()).gestures); }
+$("recordGestures").onclick = () => { $("labBox").classList.remove("active"); post("/gestures/record", {name: $("name").value.trim()}); };
+$("useGestures").onclick = async () => { await post("/gestures/use", {on: !gestureLab.result?.use}); refreshGestureLab(); };
+// deleting needs two clicks, so it never happens by mistake
+let sure = 0;
+$("forgetGestures").onclick = async () => {
+  if (Date.now() - sure > 6000) { sure = Date.now(); $("forgetGestures").textContent = "متأكد؟ شاور تاني"; return; }
+  sure = 0; await post("/gestures/forget"); refreshGestureLab();
+};
+$("useButton").onclick = () => post("/gestures/use", {on: !state?.result?.use});
+document.querySelectorAll("[data-collect]").forEach(b => b.onclick = () => {
+  const name = $("name").value.trim();
+  if (b.dataset.collect === "ar" && !state?.hasArabic) { $("labWho").textContent = "الأرقام العربي محتاجة train_arabic.py الأول"; return; }
+  $("labBox").classList.remove("active");
+  if (!name) { openKeys(); return; }
+  post("/lab", {name, lang: b.dataset.collect});
+});
+
+// ---------- the secret numbers ----------
+let pinTyped = "", pinDone = null;
+function pinDraw() { document.querySelectorAll("#pinDots i").forEach((d, i) => d.classList.toggle("on", i < pinTyped.length)); }
+function pinEnd(value) {
+  const done = pinDone; pinDone = null; pinTyped = ""; pinDraw();
+  $("pinBox").classList.remove("active");
+  done?.(value);
+}
+function pinPress(c) {
+  if (!pinDone) return;
+  if (c === "⌫") pinTyped = pinTyped.slice(0, -1);
+  else if (pinTyped.length < 4) pinTyped += c;
+  pinDraw();
+  // the fourth number finishes; a short wait so the last dot is seen
+  if (pinTyped.length === 4) { const done = pinTyped; setTimeout(() => { if (pinTyped === done) pinEnd(done); }, 250); }
+}
+$("pinPad").append(...["1","2","3","4","5","6","7","8","9","⌫","0"].map(c => key(c, () => pinPress(c))));
+$("pinBox").querySelector(".close").addEventListener("click", () => pinEnd(null));
+document.addEventListener("keydown", e => {
+  if (!pinDone) return;
+  if (/^[0-9]$/.test(e.key)) pinPress(e.key);
+  else if (e.key === "Backspace") pinPress("⌫");
+  else if (e.key === "Escape") pinEnd(null);
+  else return;
+  e.preventDefault();
+});
+// shows the number pad and waits for 4 numbers (null if closed)
+function askPin(title, hint = "") {
+  pinEnd(null);
+  document.activeElement?.blur();
+  document.querySelectorAll(".overlay").forEach(o => o.classList.remove("active"));
+  $("pinTitle").textContent = title;
+  $("pinHint").textContent = hint || "شاور على الرقم واثبت. لو الرقم متكرر ابعد صباعك وارجع له.";
+  openBox("pinBox");
+  return new Promise(done => pinDone = done);
+}
+// a new number is written twice
+async function newPin(title) {
+  let hint = "";
+  while (true) {
+    const first = await askPin(title, hint || "اختار 4 أرقام");
+    if (first === null) return null;
+    const second = await askPin("اكتب الرقم تاني للتأكيد");
+    if (second === null) return null;
+    if (first === second) return first;
+    hint = "الرقمين مش زي بعض، جرب من الأول";
+  }
+}
+// asks until the number is right; returns the answer of the program
+async function unlock(title, path, data) {
+  let hint = "";
+  while (true) {
+    const pin = await askPin(title, hint);
+    if (pin === null) return null;
+    const answer = await (await post(path, {...data, pin})).json();
+    if (answer.ok) return {...answer, pin};
+    hint = answer.wait ? `محاولات غلط كتير. استنى ${answer.wait} ثانية وجرب تاني` : "الرقم السري غلط";
+  }
+}
+
+// ---------- the teacher ----------
+// what was shown is deleted when the page is closed
+$("teacherBox").querySelector(".close").addEventListener("click", () => $("teacher").replaceChildren());
+$("parentBox").querySelector(".close").addEventListener("click", () => $("parent").replaceChildren());
+$("teacherButton").onclick = async () => {
+  $("teacher").replaceChildren();
+  const status = await (await fetch("/students")).json();
+  let answer;
+  if (!status.teacherSet) {
+    const pin = await newPin("🧑‍🏫 اعمل رقم سري للمدرس");
+    if (pin === null) return;
+    await post("/teacher/setup", {pin});
+    answer = {...await (await post("/teacher", {pin})).json(), pin};
+    if (!answer.ok) return;
+  } else answer = await unlock("🧑‍🏫 الرقم السري للمدرس", "/teacher", {});
+  if (answer) showTeacher(answer);
+};
+function parentAccess(data) {
+  const parts = [el("h2", "🔑 صلاحيات أولياء الأمور")];
+  if (!data.parents.length) return [...parts, el("p", "لسه مفيش طلاب", "hint")];
+  parts.push(el("p", "اعمل لكل ولي أمر رقم سري، ويقدر يشوف بيه ابنه بس.", "hint"));
+  const list = el("div", undefined, "people");
+  data.parents.forEach(p => {
+    const row = el("div"), name = el("b", p.name); name.dir = "auto";
+    row.append(name, el("span", p.hasPin ? "✅ له رقم سري" : "من غير رقم"),
+      key(p.hasPin ? "غيّر الرقم" : "اعمل رقم", async () => {
+        const parentPin = await newPin("👪 رقم سري لولي أمر " + p.name);
+        if (parentPin !== null) changeParent(data.pin, p.name, parentPin);
+        else showTeacher(data);
+      }, "primary"));
+    if (p.hasPin) row.append(key("الغيه", () => changeParent(data.pin, p.name, "")));
+    list.append(row);
+  });
+  return [...parts, list];
+}
+async function changeParent(pin, name, parentPin) {
+  const answer = await (await post("/teacher/parent", {pin, name, parentPin})).json();
+  if (answer.ok) showTeacher({...answer, pin});
+}
+function showTeacher(data) {
+  openBox("teacherBox");
+  const box = $("teacher");
+  if (!data.students.length) { box.replaceChildren(el("p", "لسه مفيش طلاب لعبوا", "hint"), ...parentAccess(data)); return; }
+  const average = Math.round(data.students.reduce((a, s) => a + s.accuracy, 0) / data.students.length);
+  const weakest = data.class.find(k => k.percent < 100);
+  const parts = [cardRow([[data.students.length, "عدد الطلاب"], [average + "%", "متوسط الدقة"],
+    [weakest ? weakest.name : "—", "نقطة ضعف الفصل"]])];
+  if (data.class.length) parts.push(el("h2", "أداء الفصل في كل عملية"),
+    ...data.class.map(k => bar(k.name, k.percent, `${k.percent}% (${k.total} سؤال)`)));
+  const pct = (s, op) => s.skills[op] === undefined ? "—" : s.skills[op] + "%";
+  parts.push(el("h2", "الطلاب (الأقل دقة أولًا)"),
+    table(["الطالب","الجولات","الدقة","➕","➖","✖️","➗","محتاج تدريب على"], data.students.map(s =>
+    [s.name, s.rounds, s.accuracy + "%", pct(s,"+"), pct(s,"-"), pct(s,"x"), pct(s,"/"), s.weak || "—"])));
+  const known = (s, op) => s.mastery[op] === undefined ? "—" : s.mastery[op] + "%";
+  parts.push(el("h2", "🧠 نسبة الإتقان لكل طالب (Knowledge Tracing)"),
+    table(["الطالب","➕","➖","✖️","➗"], data.students.map(s =>
+    [s.name, known(s,"+"), known(s,"-"), known(s,"x"), known(s,"/")])));
+  box.replaceChildren(...parts, ...parentAccess(data));
+}
+
+// ---------- the parent ----------
+$("parentButton").onclick = async () => {
+  pinEnd(null);
+  document.querySelectorAll(".overlay").forEach(o => o.classList.remove("active"));
+  $("parentTitle").textContent = "👪 صفحة ولي الأمر";
+  openBox("parentBox");
+  const status = await (await fetch("/students")).json(), box = $("parent");
+  if (!status.students.length) { box.replaceChildren(el("p", "لسه مفيش طلاب لعبوا", "hint")); return; }
+  const note = el("p", "اختار اسم ابنك أو بنتك", "hint"), list = el("div", undefined, "names");
+  status.students.forEach(s => list.append(key((s.hasPin ? "👤 " : "🔒 ") + s.name, async () => {
+    if (!s.hasPin) { note.textContent = "لسه مفيش رقم سري لـ" + s.name + ". المدرس يعمله من لوحة المدرس."; return; }
+    const answer = await unlock("👪 الرقم السري لولي أمر " + s.name, "/parent", {name: s.name});
+    if (answer) showChild(answer.child);
+  })));
+  box.replaceChildren(note, list);
+};
+function showChild(c) {
+  $("parentTitle").textContent = "👪 متابعة " + c.name;
+  openBox("parentBox");
+  const advice = el("div", c.weak ? `💡 محتاج تدريب أكتر على ${c.weak}. حلوا مع بعض كام مسألة كل يوم.`
+    : c.rounds ? "🌟 أداء ممتاز! شجعوه يجرب مستوى أصعب." : "لسه ملعبش جولة كاملة.", "advice");
+  const parts = [cardRow([[c.points, "نقطة"], [c.rounds, "جولة"], [c.accuracy + "%", "الدقة"], [c.streak, "أطول سلسلة"]]), advice];
+  if (c.skills.length) parts.push(el("h2", "أداؤه في كل عملية"),
+    ...c.skills.map(k => bar(k.name, k.percent, `${k.percent}% (${k.total} سؤال)`)));
+  if (c.mastery.length) parts.push(el("h2", "🧠 نسبة الإتقان"),
+    ...c.mastery.map(k => bar(k.name + (k.done ? " ✔ متقن" : ""), k.percent, k.percent + "%")));
+  if (c.history.length) parts.push(el("h2", "آخر الجولات"),
+    table(["التاريخ", "المستوى", "الإجابات الصح", "النقط"], c.history.slice(-8).reverse().map(h =>
+      [h.date, LEVEL_NAMES[h.level], `${h.score} من ${h.total}`, h.points])));
+  const won = c.badges.filter(b => b.earned);
+  parts.push(el("h2", `الأوسمة (${won.length} من ${c.badges.length})`),
+    el("p", won.length ? won.map(b => `${b.icon} ${b.name}`).join("   ") : "لسه مكسبش أوسمة", "won-list"));
+  $("parent").replaceChildren(...parts);
+}
+
+// ---------- the picture help: circles to count ----------
+function circles(count, cls, gone = 0) {
+  const g = el("div", undefined, "group " + (cls || ""));
+  for (let i = 0; i < count; i++) g.append(el("i", undefined, i >= count - gone ? "gone" : ""));
+  return g;
+}
+function pictureHelp(question) {
+  const [first, sign, second] = question.split(" "), a = Number(first), b = Number(second);
+  if (sign === "+") return [circles(a), el("div", "+", "sign"), circles(b, "two"), el("p", "عد كل الدواير", "empty")];
+  if (sign === "-") return [circles(a, "", b), el("p", "عد الدواير اللي لسه ملونة", "empty")];
+  const groups = el("div", undefined, "groups");
+  if (sign === "x") {
+    for (let i = 0; i < a; i++) groups.append(circles(b));
+    return [groups, el("p", "عد دواير كل المجموعات", "empty")];
+  }
+  for (let i = 0; i < b; i++) groups.append(circles(a / b));
+  return [groups, el("p", "في كل مجموعة كام دايرة؟", "empty")];
+}
+
+// ---------- why did the AI say that? ----------
+let whyIndex = -1, whyCount = 0;
+async function openWhy(index) {
+  openBox("whyBox");
+  $("why").replaceChildren(el("p", "⏳ الـAI بيغطي حتت من الرقم ويجرب...", "hint"));
+  const data = await (await fetch("/explain?i=" + index)).json();
+  whyCount = data.count;
+  if (!data.count) { $("why").replaceChildren(el("p", "لسه مفيش إجابة اتقرأت", "hint")); return; }
+  whyIndex = data.index;
+  $("whyPlace").textContent = `${data.index + 1} من ${data.count}`;
+  const question = el("h2", data.question.replace("x", "×"));
+  question.dir = "auto";
+  const picture = (src, caption) => {
+    const f = el("figure"), img = el("img"); img.src = "data:image/png;base64," + src; img.alt = caption;
+    f.append(img, el("figcaption", caption)); return f;
+  };
+  $("why").replaceChildren(question, ...data.digits.map(d => {
+    const row = el("div", undefined, "whyRow"), text = el("div", undefined, "whyText");
+    if (d.dot) {
+      text.append(el("b", "صفر عربي (نقطة)"), el("p", "ده اتقرأ بقاعدة النقطة الصغيرة، مش بالموديل."));
+      row.append(picture(d.original, "اللي الـAI شافه"), el("div"), text);
+      return row;
+    }
+    const answer = data.labels ? data.labels[d.digit] : data.lang === "ar" ? AR(d.digit) : d.digit;
+    text.append(el("b", `الـAI قال: ${answer} بثقة ${d.confidence}%`),
+      el("p", d.box
+        ? `لما غطينا الحتة اللي في المربع الأبيض، الثقة نزلت لـ ${d.lowest}%. يعني دي أهم حتة في قراره.`
+        : `الـAI متأكد جدًا: لما بنغطي أي حتة صغيرة، ثقته بتفضل ${d.lowest}% على الأقل. الألوان بتوري الأهم بالنسبة لغيره.`),
+      el("div", undefined, "scale"));
+    const names = el("div", undefined, "scaleNames"); names.dir = "ltr";
+    names.append(el("span", "مهم جدًا"), el("span", "مش مهم"));
+    text.append(names);
+    row.append(picture(d.original, "اللي الـAI شافه"), picture(d.heat, "إيه اللي أثر في قراره"), text);
+    return row;
+  }));
+}
+document.querySelectorAll("[data-why]").forEach(b => b.onclick = () => openWhy(-1));
+$("whyBefore").onclick = () => { if (whyIndex > 0) openWhy(whyIndex - 1); };
+$("whyAfter").onclick = () => { if (whyIndex < whyCount - 1) openWhy(whyIndex + 1); };
+
+// ---------- effects and the hand cursor ----------
+function confetti() {
+  const colors = ["#ffc531","#12a06b","#2f5bea","#e4572e","#7446d6"];
+  for (let i = 0; i < 110; i++) {
+    const p = el("div", undefined, "confetti");
+    p.style.cssText = `left:${Math.random()*100}vw;background:${colors[i%5]};animation-duration:${1.5+Math.random()*1.8}s`;
+    document.body.appendChild(p); setTimeout(() => p.remove(), 3500);
+  }
+}
+
+// the finger works as a mouse outside the game
+function handCursor(s) {
+  const cursor = $("cursor"), open = document.querySelector(".overlay.active");
+  const active = s.finger && (s.screen !== "play" || open);
+  cursor.style.display = active ? "block" : "none";
+  let target = null;
+  if (!active) smooth = null;
+  if (active) {
+    // only the middle of the camera picture is needed to reach the whole page
+    const stretch = v => Math.min(Math.max((v - .15) / .7, 0), 1);
+    const goal = [stretch(s.finger[0]) * (innerWidth - 1), stretch(s.finger[1]) * (innerHeight - 1)];
+    smooth = smooth ? smooth.map((v, i) => v + (goal[i] - v) * .5) : goal;  // less shaking
+    const [x, y] = smooth;
+    cursor.style.left = x + "px"; cursor.style.top = y + "px";
+    target = document.elementFromPoint(x, y)?.closest("[data-hand]") || null;
+    if (target && open && !open.contains(target)) target = null;
+    // gestures with several fingers never press a button by mistake
+    if (["MENU", "CHECK", "CLEAR"].includes(s.mode)) target = null;
+  }
+  if (target !== over) {
+    over?.classList.remove("over"); target?.classList.add("over");
+    over = target; since = Date.now(); used = false;
+  } else if (over && !used && Date.now() - since > DWELL) {
+    if (over.hasAttribute("data-repeat")) since = Date.now(); else used = true;
+    over.click();
+  }
+  // the ring around the cursor fills while waiting
+  cursor.style.setProperty("--p", over && !used ? Math.min((Date.now() - since) / DWELL, 1) * 360 + "deg" : "0deg");
+}
+
+// ---------- the screen follows the program ----------
+function showResult(s) {
+  const r = s.result, key = s.name + JSON.stringify(r);
+  if (key === lastResult) return;
+  lastResult = key;
+  $("reportButton").hidden = !!(r.lab || r.shapes || r.gestures);
+  $("certificateButton").hidden = !r.certificate;
+  $("whyButton").hidden = !!(r.lab || r.gestures) || !s.canExplain;
+  $("pointsBox").hidden = $("stars").hidden = !!(r.lab || r.gestures);
+  $("streakBox").hidden = !!(r.lab || r.shapes || r.gestures);
+  $("useButton").hidden = !(r.gestures && !r.training && !r.failed);
+  if (r.gestures) {
+    $("resultName").textContent = r.training ? "الموديل بيتعلم إشاراتك... 🤖" : r.failed ? "التدريب ماكملش" : "موديلك جاهز 🎉";
+    $("final").textContent = r.training ? "⏳" : r.failed ? "✕" : r.accuracy + "%";
+    $("finalName").textContent = r.training ? "استنى شوية" : r.failed ? "بص على رسالة الـTerminal" : "دقته في لفة الاختبار";
+    $("newBadges").replaceChildren();
+    $("weak").textContent = r.training || r.failed ? "" : `على نفس الصور (من غير 👍): موديلك ${r.model_shared}% والقواعد ${r.rules_shared}%`;
+    $("useButton").textContent = r.use ? "🤖 موديلي شغال: وقفه" : "🤖 استخدم موديلي في اللعب";
+    return;
+  }
+  $("final").textContent = r.score + " / " + r.total;
+  if (r.lab) {
+    $("resultName").textContent = "شكرًا يا " + s.name + "، البيانات اتحفظت 🧪";
+    $("finalName").textContent = "قرأها الموديل القديم صح";
+    $("newBadges").replaceChildren();
+    $("weak").textContent = "خلي شخص تاني يكتب باسمه، وبعدين شغل finetune.py";
+    return;
+  }
+  if (r.shapes) {
+    $("resultName").textContent = "برافو يا " + s.name;
+    $("finalName").textContent = "شكل صح";
+    $("stars").replaceChildren(...[0, 1, 2].map(i => el("i", "★", i < r.stars ? "on" : "")));
+    $("points").textContent = "+" + r.points;
+    $("newBadges").replaceChildren(...r.badges.map(b => el("span", `${b.icon} وسام جديد: ${b.name}`, "won")));
+    $("weak").textContent = r.score === r.total ? "رسمت كل الأشكال صح 👏" : "ارسم بحجم كبير واقفل الشكل";
+    return;
+  }
+  $("resultName").textContent = (r.timed ? "انتهى الوقت يا " : "برافو يا ") + s.name;
+  $("finalName").textContent = "إجابة صحيحة";
+  $("stars").replaceChildren(...[0, 1, 2].map(i => el("i", "★", i < r.stars ? "on" : "")));
+  $("points").textContent = "+" + r.points;
+  $("bestStreak").textContent = r.streak;
+  $("newBadges").replaceChildren(...r.badges.map(b => el("span", `${b.icon} وسام جديد: ${b.name}`, "won")));
+  $("weak").textContent = r.weak ? "محتاج تدريب أكتر على " + r.weak
+    : r.total ? "كل الإجابات صحيحة 👏" : "جرب تاني، تقدر تعملها 💪";
+}
+
+function show(s) {
+  $("error").hidden = !s.error; $("error").textContent = s.error;
+  $("mode").textContent = MODES[s.mode] + (s.gestureAI && s.screen === "play" && !s.recording ? " 🤖" : "");
+  $("pauseWhy").hidden = !s.canExplain || !!s.lab;
+  document.querySelector(".dock").classList.toggle("six", s.gestureAI);
+  document.querySelector(".dock").classList.toggle("off", !!s.recording);
+  if (s.screen !== lastScreen) {
+    document.body.dataset.screen = s.screen;
+    document.querySelectorAll(".screen").forEach(e => e.classList.toggle("active", e.id === s.screen));
+    if (s.screen === "home") loadBoard();
+    if (s.screen !== "result") { $("certificateBox").classList.remove("active"); lastResult = ""; }
+    lastScreen = s.screen;
+  }
+  greet();
+  const asking = ["quitBox", "whyBox", "pinBox", "parentBox", "teacherBox"].some(id => $(id).classList.contains("active"));
+  $("pauseBox").classList.toggle("active", s.paused && !asking);
+  const m = $("message"), visible = s.screen === "play" && s.message;
+  m.className = visible ? "show " + s.message.kind : "";
+  if (visible) m.textContent = s.message.text;
+  if (lastCelebrate !== null && s.celebrate > lastCelebrate) confetti();
+  lastCelebrate = s.celebrate;
+  document.querySelectorAll(".dock div").forEach(d => {
+    const now = d.dataset.g === s.mode;
+    d.classList.toggle("now", now);
+    d.style.setProperty("--p", (now ? s.progress * 100 : 0) + "%");
+  });
+
+  const special = !!(s.lab || s.shapes || s.recording);
+  const g = special ? null : s.game;
+  $("skillsCard").hidden = $("pills").hidden = special;
+  $("helpTitle").textContent = s.lab ? "📝 تعليمات الكتابة" : s.recording ? "🎬 دلوقتي اعمل"
+    : s.shapes ? "💡 مساعدة" : "💡 مساعدة بالصور";
+  $("question").style.direction = special ? "rtl" : "ltr";
+  $("question").classList.toggle("lab", special);
+  $("visionTitle").textContent = s.recording ? "ℹ️ أثناء التسجيل" : "👁️ الـAI شايف إيه؟";
+  if (s.shapes) {
+    const q = s.shapes;
+    $("question").textContent = q.question;
+    $("who").textContent = "👤 " + s.name;
+    $("score").textContent = "الأشكال الصح: " + q.records.filter(Boolean).length;
+    $("dots").replaceChildren(...Array.from({length: q.total}, (_, i) =>
+      el("i", undefined, i < q.records.length ? (q.records[i] ? "y" : "n") : "")));
+    const wanted = "shape:" + q.question + q.hint;
+    if (wanted !== helpKey) {
+      helpKey = wanted;
+      $("helpArea").classList.remove("many");
+      $("helpArea").replaceChildren(...(q.hint ? [el("div", q.hint, "bigSign"), el("p", "ارسمه زي كده: كبير ومقفول", "empty")]
+        : [el("p", "ارسم الشكل كبير في نص الشاشة، واقفله كويس.", "empty")]));
+    }
+  }
+  if (s.recording) {
+    const r = s.recording;
+    $("question").textContent = `${r.icon} ${r.name}`;
+    $("who").textContent = r.round === 1 ? "لفة 1: للتدريب" : "لفة 2: للاختبار";
+    $("score").textContent = `إشارة ${r.step} من ${r.steps}`;
+    $("dots").replaceChildren();
+    helpKey = "record";
+    const box = el("div", undefined, "record"), t = el("div", undefined, "track"), fill = el("div");
+    fill.style.width = r.done * 100 + "%"; t.append(fill);
+    box.append(el("div", r.icon, "bigSign"), el("p", r.how),
+      el("div", r.wait ? "جهز إيدك... " + r.wait : "🔴 بيسجل", "count"), t);
+    $("helpArea").classList.remove("many");
+    $("helpArea").replaceChildren(box);
+  }
+  if (s.lab) {
+    const digit = s.lab.target;
+    $("question").textContent = "اكتب: " + (s.lang === "ar" ? AR(digit) : "⁦" + digit + "⁩");
+    $("who").textContent = "🧪 " + s.name;
+    $("score").textContent = `صورة ${Math.min(s.lab.index + 1, s.lab.total)} من ${s.lab.total}`;
+    $("dots").replaceChildren();
+    if (helpKey !== "lab") {
+      helpKey = "lab";
+      $("helpArea").replaceChildren(el("p", "رقم واحد بس، كبير وفي نص الشاشة. لو كتبته غلط امسحه بـ✊ قبل التصحيح.", "empty"));
+    }
+  }
+  if (g) {
+    const question = g.question.replace("x", "×") + " = ?";
+    $("question").textContent = s.lang === "ar" ? AR(question).replace("?", "؟") : question;
+    $("who").textContent = "👤 " + s.name;
+    $("score").textContent = (s.timeLeft === null ? "" : "⏱️ " + s.timeLeft + " ثانية | ") + "الإجابات الصحيحة: " + g.score;
+    $("dots").replaceChildren(...Array.from({length: g.round ?? g.records.length}, (_, i) =>
+      el("i", undefined, i < g.records.length ? (g.records[i] ? "y" : "n") : "")));
+    $("streak").textContent = g.streak;
+    $("streakPill").classList.toggle("hot", g.streak >= 3);
+    const clock = s.timeLeft !== null;
+    $("clock").textContent = clock ? s.timeLeft : Math.min(g.records.length + 1, g.round) + " / " + g.round;
+    $("clockName").textContent = clock ? "⏱️ ثانية فاضلة" : "السؤال";
+    $("timePill").classList.toggle("low", clock && s.timeLeft <= 15);
+    // the picture help appears after the first wrong answer
+    const wanted = g.tries > 0 ? g.question : "";
+    if (wanted !== helpKey) {
+      helpKey = wanted;
+      const [a, sign, b] = wanted.split(" ");
+      $("helpArea").classList.toggle("many", (sign === "x" && a * b > 24) || (sign === "÷" && Number(a) > 24));
+      $("helpArea").replaceChildren(...(wanted ? pictureHelp(wanted)
+        : [el("p", "حاول لوحدك الأول. لو الإجابة غلط هنرسم لك المسألة بالدواير.", "empty")]));
+    }
+    $("skills").replaceChildren(...g.skills.map(k => {
+      const d = el("div", undefined, "skill"), p = el("p"), t = el("div", undefined, "track"), fill = el("div");
+      p.append(el("span", `${k.name}: إتقان ${k.mastery}%${k.done ? " ✔" : ""}`), el("span", `فرصة السؤال ${k.chance}%`));
+      fill.style.width = k.mastery + "%"; t.append(fill); d.append(p, t); return d;
+    }));
+  }
+  const readingKey = s.readingId + ":" + s.reading.length + s.lang + !!s.recording;
+  if (readingKey !== lastReading) {
+    lastReading = readingKey;
+    $("vision").replaceChildren(...(s.reading.length ? s.reading.map(r => {
+      const d = el("div", undefined, "digit"), img = el("img"), bars = el("div", undefined, "bars");
+      img.src = "data:image/png;base64," + r.image;
+      img.alt = "الصورة اللي الموديل شافها";
+      r.probs.forEach((p, i) => {
+        const col = el("span", undefined, i === r.digit ? "top" : ""), b = el("b");
+        b.style.height = p * 42 + "px";
+        const label = i !== r.digit ? "" : r.dot ? "نقطة" : Math.round(p * 100) + "%";
+        col.append(el("small", label), b, el("small", r.labels ? r.labels[i] : s.lang === "ar" ? AR(i) : i)); bars.append(col);
+      });
+      d.append(img, bars); return d;
+    }) : [el("p", s.recording ? "خلي إيدك قدام الكاميرا، وحركها وغير زاويتها شوية وهي بتتسجل. عشان تلغي: خبي إيدك 8 ثواني."
+      : "اكتب إجابتك واعمل ✌️ عشان تشوف الموديل قرأها إزاي ومتأكد قد إيه.", "empty")]));
+  }
+  if (s.screen === "result" && s.result) showResult(s);
+  handCursor(s);
+}
+
+async function loop() {
+  if (state === "closed") return;
+  try { state = await (await fetch("/state")).json(); show(state); }
+  catch (e) { if (state !== "closed") { $("error").hidden = false; $("error").textContent = "البرنامج متوقف. شغله من VS Code وحدّث الصفحة"; } }
+  if (state !== "closed") setTimeout(loop, 90);
+}
+loop();
+</script>
+</body>
+</html>

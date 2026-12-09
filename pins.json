@@ -1,0 +1,14 @@
+{
+  "teacher": {
+    "salt": "ed08ea944d9122a9d3222b6b27bef944",
+    "hash": "070417775ec3d003aadda747d98215c48c45799cb3206e1a2ab4df57d4b75fa2"
+  },
+  "parent:fatma mohammed": {
+    "salt": "5bb170b24ba9b471a4e30d511e783a56",
+    "hash": "da67eb8177177e782fc369e4a1e894698ab26f055c8bccf0332754c40d6153cc"
+  },
+  "parent:بسنت": {
+    "salt": "3065a35b02d7e283e53e661464fcc249",
+    "hash": "c0ed23c86de5ad4bb7b10c060835cd1057ab12791bc73851d473d2bc13c6a505"
+  }
+}

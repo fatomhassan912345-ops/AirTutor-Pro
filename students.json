@@ -1,0 +1,524 @@
+{
+  "fatma mohammed": {
+    "skills": {
+      "+": 0.9933890905100282,
+      "-": 0.8897254999999997,
+      "x": 0.5,
+      "/": 0.5
+    },
+    "points": 1810,
+    "correct": 134,
+    "questions": 135,
+    "rounds": 16,
+    "practiced": {
+      "-": [
+        6,
+        6
+      ],
+      "+": [
+        122,
+        122
+      ],
+      "/": [
+        1,
+        1
+      ],
+      "x": [
+        0,
+        1
+      ]
+    },
+    "best_streak": 15,
+    "history": [
+      {
+        "date": "2026-11-26 22:56",
+        "level": "MEDIUM",
+        "score": 5,
+        "total": 5,
+        "points": 100
+      },
+      {
+        "date": "2026-11-28 01:11",
+        "level": "EASY",
+        "score": 12,
+        "total": 12,
+        "points": 120
+      },
+      {
+        "date": "2026-11-28 11:54",
+        "level": "MEDIUM",
+        "score": 5,
+        "total": 5,
+        "points": 100
+      },
+      {
+        "date": "2026-11-29 00:10",
+        "level": "EASY",
+        "score": 5,
+        "total": 5,
+        "points": 50
+      },
+      {
+        "date": "2026-11-29 00:46",
+        "level": "EASY",
+        "score": 5,
+        "total": 5,
+        "points": 50
+      },
+      {
+        "date": "2026-11-29 18:45",
+        "level": "EASY",
+        "score": 5,
+        "total": 5,
+        "points": 50
+      },
+      {
+        "date": "2026-12-01 02:37",
+        "level": "EASY",
+        "score": 9,
+        "total": 9,
+        "points": 90
+      },
+      {
+        "date": "2026-12-01 02:41",
+        "level": "EXPERT",
+        "score": 4,
+        "total": 5,
+        "points": 160
+      },
+      {
+        "date": "2026-12-01 04:09",
+        "level": "EASY",
+        "score": 5,
+        "total": 5,
+        "points": 50
+      },
+      {
+        "date": "2026-12-02 00:59",
+        "level": "EASY",
+        "score": 11,
+        "total": 11,
+        "points": 110
+      },
+      {
+        "date": "2026-12-02 01:01",
+        "level": "EASY",
+        "score": 14,
+        "total": 14,
+        "points": 140
+      },
+      {
+        "date": "2026-12-02 01:03",
+        "level": "EASY",
+        "score": 14,
+        "total": 14,
+        "points": 140
+      },
+      {
+        "date": "2026-12-02 01:04",
+        "level": "EASY",
+        "score": 5,
+        "total": 5,
+        "points": 50
+      },
+      {
+        "date": "2026-12-02 01:05",
+        "level": "EASY",
+        "score": 15,
+        "total": 15,
+        "points": 150
+      },
+      {
+        "date": "2026-12-02 01:07",
+        "level": "EASY",
+        "score": 15,
+        "total": 15,
+        "points": 150
+      }
+    ],
+    "badges": [
+      "first",
+      "streak",
+      "perfect",
+      "arabic",
+      "speed",
+      "shapes",
+      "rich",
+      "divide",
+      "expert"
+    ],
+    "mastery": {
+      "+": 1.0,
+      "-": 0.993825340682622,
+      "x": 0.19079999999999997,
+      "/": 0.7620000000000001
+    }
+  },
+  "بسنت": {
+    "skills": {
+      "+": 0.99515554947965,
+      "-": 0.9073728499999998,
+      "x": 0.5,
+      "/": 0.5
+    },
+    "points": 500,
+    "correct": 30,
+    "questions": 30,
+    "rounds": 6,
+    "practiced": {
+      "+": [
+        13,
+        13
+      ],
+      "-": [
+        7,
+        7
+      ]
+    },
+    "best_streak": 5,
+    "history": [
+      {
+        "date": "2026-11-27 23:44",
+        "level": "MEDIUM",
+        "score": 5,
+        "total": 5,
+        "points": 100
+      },
+      {
+        "date": "2026-11-27 23:49",
+        "level": "MEDIUM",
+        "score": 5,
+        "total": 5,
+        "points": 100
+      },
+      {
+        "date": "2026-11-29 00:48",
+        "level": "MEDIUM",
+        "score": 5,
+        "total": 5,
+        "points": 100
+      },
+      {
+        "date": "2026-12-01 04:10",
+        "level": "EASY",
+        "score": 5,
+        "total": 5,
+        "points": 50
+      }
+    ],
+    "badges": [
+      "first",
+      "streak",
+      "perfect",
+      "rich"
+    ],
+    "mastery": {
+      "+": 0.9999974979614477,
+      "-": 0.993825340682622,
+      "x": 0.3,
+      "/": 0.3
+    }
+  },
+  "مينا": {
+    "skills": {
+      "+": 0.35,
+      "-": 0.8799499999999998,
+      "x": 0.5,
+      "/": 0.5
+    },
+    "practiced": {
+      "+": [
+        0,
+        1
+      ],
+      "-": [
+        4,
+        4
+      ]
+    },
+    "points": 80,
+    "correct": 4,
+    "questions": 5,
+    "rounds": 1
+  },
+  "جاسر": {
+    "skills": {
+      "+": 0.9588228499999998,
+      "-": 0.7549999999999999,
+      "x": 0.5,
+      "/": 0.5
+    },
+    "practiced": {
+      "+": [
+        8,
+        8
+      ],
+      "-": [
+        2,
+        2
+      ]
+    },
+    "points": 150,
+    "correct": 10,
+    "questions": 10,
+    "rounds": 2,
+    "best_streak": 5,
+    "history": [
+      {
+        "date": "2026-11-26 23:29",
+        "level": "EASY",
+        "score": 5,
+        "total": 5,
+        "points": 50
+      }
+    ],
+    "badges": [
+      "first",
+      "streak",
+      "perfect"
+    ]
+  },
+  "احمد": {
+    "skills": {
+      "+": 0.9711759949999998,
+      "-": 0.6499999999999999,
+      "x": 0.5,
+      "/": 0.5
+    },
+    "practiced": {
+      "+": [
+        8,
+        8
+      ],
+      "-": [
+        2,
+        2
+      ]
+    },
+    "points": 150,
+    "correct": 10,
+    "questions": 10,
+    "rounds": 2
+  },
+  "محمد": {
+    "skills": {
+      "+": 0.7234999999999998,
+      "-": 0.7549999999999999,
+      "x": 0.5,
+      "/": 0.5
+    },
+    "practiced": {
+      "+": [
+        3,
+        3
+      ],
+      "-": [
+        2,
+        2
+      ]
+    },
+    "points": 100,
+    "correct": 5,
+    "questions": 5,
+    "rounds": 1
+  },
+  "شروق": {
+    "skills": {
+      "+": 0.77705,
+      "-": 0.6499999999999999,
+      "x": 0.5,
+      "/": 0.5
+    },
+    "practiced": {
+      "+": [
+        3,
+        4
+      ],
+      "-": [
+        1,
+        1
+      ]
+    },
+    "points": 80,
+    "correct": 4,
+    "questions": 5,
+    "rounds": 1
+  },
+  "هبه": {
+    "skills": {
+      "+": 0.6499999999999999,
+      "-": 0.6499999999999999,
+      "x": 0.7549999999999999,
+      "/": 0.6499999999999999
+    },
+    "practiced": {
+      "+": [
+        1,
+        1
+      ],
+      "/": [
+        1,
+        1
+      ],
+      "x": [
+        2,
+        2
+      ],
+      "-": [
+        1,
+        1
+      ]
+    },
+    "points": 200,
+    "correct": 5,
+    "questions": 5,
+    "rounds": 1,
+    "history": [
+      {
+        "date": "2026-11-26 23:59",
+        "level": "EXPERT",
+        "score": 5,
+        "total": 5,
+        "points": 200
+      }
+    ],
+    "badges": [
+      "first",
+      "streak",
+      "perfect",
+      "divide",
+      "expert"
+    ],
+    "best_streak": 5
+  },
+  "هند": {
+    "skills": {
+      "+": 0.7549999999999999,
+      "-": 0.8284999999999998,
+      "x": 0.5,
+      "/": 0.5
+    },
+    "practiced": {
+      "-": [
+        3,
+        3
+      ],
+      "+": [
+        2,
+        2
+      ]
+    },
+    "points": 100,
+    "correct": 5,
+    "questions": 5,
+    "rounds": 1,
+    "history": [
+      {
+        "date": "2026-11-27 23:36",
+        "level": "MEDIUM",
+        "score": 5,
+        "total": 5,
+        "points": 100
+      }
+    ],
+    "badges": [
+      "first",
+      "streak",
+      "perfect"
+    ],
+    "best_streak": 5
+  },
+  "مريم": {
+    "skills": {
+      "+": 0.9159649999999997,
+      "-": 0.5,
+      "x": 0.5,
+      "/": 0.5
+    },
+    "practiced": {
+      "+": [
+        5,
+        5
+      ]
+    },
+    "points": 50,
+    "correct": 5,
+    "questions": 5,
+    "rounds": 1,
+    "history": [
+      {
+        "date": "2026-11-28 01:09",
+        "level": "EASY",
+        "score": 5,
+        "total": 5,
+        "points": 50
+      }
+    ],
+    "badges": [
+      "first",
+      "streak",
+      "perfect"
+    ],
+    "best_streak": 5
+  },
+  "ساره": {
+    "mastery": {
+      "+": 1.0,
+      "-": 0.9998753457361106,
+      "x": 0.3,
+      "/": 0.3
+    },
+    "practiced": {
+      "+": [
+        31,
+        32
+      ],
+      "-": [
+        5,
+        5
+      ]
+    },
+    "points": 480,
+    "correct": 36,
+    "questions": 37,
+    "rounds": 4,
+    "history": [
+      {
+        "date": "2026-12-01 16:21",
+        "level": "EASY",
+        "score": 11,
+        "total": 11,
+        "points": 110
+      },
+      {
+        "date": "2026-12-01 16:23",
+        "level": "MEDIUM",
+        "score": 7,
+        "total": 7,
+        "points": 140
+      },
+      {
+        "date": "2026-12-01 16:25",
+        "level": "EASY",
+        "score": 7,
+        "total": 8,
+        "points": 70
+      },
+      {
+        "date": "2026-12-01 16:26",
+        "level": "EASY",
+        "score": 11,
+        "total": 11,
+        "points": 110
+      }
+    ],
+    "badges": [
+      "first",
+      "streak",
+      "perfect",
+      "speed",
+      "shapes"
+    ],
+    "best_streak": 11
+  }
+}
