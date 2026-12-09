@@ -86,6 +86,22 @@ Write the answer in the air. The child practises the **shape of the number** and
 </div>
 
 ---
+---
+
+## 📚 Project Documentation
+
+All project documents are available below:
+
+| Document | Description | Download |
+|---|---|---|
+| 📘 Project Report | Complete AirTutor Pro project report | [View PDF](Project-Documentation/AirTutor_Pro_Report.pdf) |
+| 📊 Project Presentation | Official project presentation | [View Presentation](Project-Documentation/AirTutor_Pro_Presentation.pptx) |
+| 📄 Grade Sheet | Project evaluation and grade sheet | [View PDF](Project-Documentation/AirTutor%20Pro%20Grade%20Sheet.pdf) |
+
+> All project documentation is included in this repository and available for viewing and downloading.
+
+---
+
 
 ## Features
 
